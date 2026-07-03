@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive OS Learning</title>
+    <style>
+        :root {
+            --font-size-small: 14px;
+            --font-size-medium: 16px;
+            --font-size-large: 18px;
+            --current-font-size: var(--font-size-medium); /* Default size */
+        }
+
+        body {
+            background-color: #f0f0f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url("background2.jpg"); /* Check if this image exists in the same directory */
+            font-family: 'Verdana', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Banner container */
+        .banner {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            color: #00FF99;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Banner title styling */
+        .banner h1 {
+            font-size: 2.25em;
+            text-transform: uppercase;
+            color: #00FF99;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        /* Digital-style box for title */
+        .digital-box {
+            display: inline-block;
+            background-color: #222;
+            padding: 10px 40px;
+            border: 3px solid #444;
+            border-radius: 10px;
+            font-size: 1.75em;
+            color: #00FF99;
+            text-shadow: 0px 0px 8px #00FF99;
+        }
+
+        .nav-container {
+			background-color: rgba(255, 215, 0, 0.8); /* Golden translucent background */
+			padding: 15px 30px;
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			box-sizing: border-box;
+			border-radius: 10px; /* Slightly rounded corners */
+			box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for floating effect */
+			backdrop-filter: blur(10px); /* Blurs content behind */
+			position: sticky;
+			z-index: 1000; /* Ensures it stays above other elements */
+		}
+
+		.nav-links {
+			display: flex;
+			justify-content: center;
+		}
+
+		.nav-container a {
+			color: #2c3e50; /* Darker text color for contrast */
+			text-align: center;
+			padding: 12px 18px;
+			text-decoration: none;
+			margin: 0 10px;
+			font-size: var(--current-font-size);
+			transition: color 0.3s ease, transform 0.3s ease;
+			font-weight: bold;
+			position: relative;
+		}
+
+		/* Hover effect with underline and slight scale */
+		.nav-container a:hover {
+			color: #2980b9; /* Blue hover color */
+			transform: scale(1.1); /* Slight zoom on hover */
+		}
+
+		/* Underline effect for links on hover */
+		.nav-container a::after {
+			content: "";
+			position: absolute;
+			width: 0;
+			height: 2px;
+			bottom: 0;
+			left: 50%;
+			background-color: #2980b9; /* Matches hover color */
+			transition: width 0.3s ease, left 0.3s ease;
+		}
+
+		.nav-container a:hover::after {
+			width: 100%; /* Expands underline */
+			left: 0;
+		}
+
+        /* Font Size Controls within Navigation Bar */
+        .nav-font-size-controls {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-font-size-controls button {
+            padding: 5px 10px;
+            margin: 0 2px;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+            background-color: #666;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .nav-font-size-controls button.small {
+            background-color: #f44336;
+        }
+
+        .nav-font-size-controls button.medium {
+            background-color: #ff9800;
+        }
+
+        .nav-font-size-controls button.large {
+            background-color: #4CAF50;
+        }
+
+        /* Center container */
+        .center-container {
+            width: 80%;
+            max-width: 1200px;
+            background-color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0. 1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-size: inherit; /* Inherit from body */
+            flex-grow: 1; /* Add this to make the center container take up the remaining space */
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: #ffffff;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            font-size: inherit; /* Inherit from body */
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding-left: 0;
+            width: 100%;
+        }
+
+        .sidebar-menu li {
+            margin: 15px 0;
+            padding: 12px 20px;
+            background-color: #da438e;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: inherit; /* Inherit from body */
+        }
+
+        .sidebar-menu li:hover {
+            background-color: #976c81;
+            color: black;
+        }
+
+        .sidebar-menu li a {
+            text-decoration: none;
+            color: inherit;
+            font-weight: 500;
+        }
+
+        /* Dropdown content is collapsed by default */
+        .dropdown-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+            opacity: 0;
+            padding-left: 20px;
+        }
+
+        /* For the list inside the dropdown */
+        .dropdown-content ul {
+            list-style: disc;
+            padding-left: 20px;
+        }
+
+        /* Arrow indicator for dropdown */
+        .dropdown-toggle::after {
+            content: "▾";
+            float: right;
+            transition: transform 0.3s ease;
+        }
+
+        /* Rotate arrow when active */
+        .active .dropdown-toggle::after {
+            transform: rotate(-180deg);
+        }
+
+        /* When active, expand the dropdown with animation */
+        .active .dropdown-content {
+            max-height: 100%;
+            opacity: 1;
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+        }
+
+        /* Add animation for nested dropdowns */
+        .nested-dropdown {
+            padding-left: 40px;
+        }
+
+        /* Footer styling */
+        .footer {
+            width: 100%;
+            background-color: #333;
+            color: white;
+            text-align: center;
+            font-size: inherit; /* Inherit from body */
+            box-sizing: border-box;
+            margin-top: auto; /* Add this to make the footer stick to the bottom */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #e6f2ff;
+            font-weight: bold;
+            text-decoration: underline;
+			}
+			
+			/* Responsive Styles */
+        @media (max-width: 768px) {
+        .nav-container {
+			flex-direction: column;
+			width: 100%;
+            }
+			
+		.nav-links {
+			flex-direction: column;
+			}
+			
+		.digital-box {
+            display: inline-block;
+			width: 200px;
+        }
+		
+		.dropdown-content {
+			overflow-x:auto;
+			flex-direction:column;
+		}
+		
+		.dropdown-content img{
+			flex-direction:column;
+			align-items:center;
+			margin-bottom:10px;
+			}
+
+    </style>
+</head>
+<body>
+
+    <!-- Banner Section -->
+    <div class="banner">
+        <div class="digital-box">
+            Interactive OS Learning (i-OS Learn)
+        </div>
+    </div>
+
+    <!-- Navigation Bar Below the Banner -->
+    <div class="nav-container">
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="nota.html">Notes</a>
+            <a href="quiz.html">Gamified Quiz</a>
+            <a href="about_us.html">About Us</a>
+            <a href="contact_us.html">Contact Us</a>
+        </div>
+        <!-- Font Size Controls within Navigation Bar -->
+        <div class="nav-font-size-controls">
+            <button class="small">A -</button>
+            <button class="medium">A</button>
+            <button class="large">A +</button>
+        </div>
+    </div>
+
+    <!--Subtopic 3.1.1 Concept of the File-->
+    <div class="center-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">3.1.1 Concept of the File</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <li>A file is a collection of related information defined by its creator. Commonly, files represent programs (both source and object forms) and data</li>
+                            <li>Data files may be numeric, alphabetic, alphanumeric, or binary. Files may be free form (for example, text files), or they may be   formatted rigidly (for example, fixed fields such as an mp3 music file</li>
+                            <li>A file could be a program (source code or executable), text files, word documents, image files, audio/video files etc.</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+<!--Subtopic 3.1.2 File Access Techniques-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">3.1.2 File Access Techniques</a>
+                    <div class="dropdown-content">
+                        <p>1. Sequential</p>
+                        <ul>
+                            <li>Data is accessed one record right after the last </li>
+                            <li>Performs basic computer tasks</li>
+                            <li>Read cause pointer to be moved ahead by one</li>
+                            <li>Writes allocate space for the record and move the  pointer  to  the new end of file</li>
+                        </ul>
+                        <p>2. Direct</p>
+                        <ul>
+                            <li>Method useful for disks </li>
+                            <li>The file is viewed as a numbered sequence of blocks or      records</li>
+                            <li>There are no restrictions on which blocks are read/written   in any order</li>
+                            <li>User now say “read n” rather than “read next”</li>
+                            <li>“n” is a number relative to the beginning of file, not relative to an absolute physical disk location.</li>
+                        </ul>
+                        <p>3. Indexed</p>
+                        <ul>
+                            <li>Logically the same as sequential organization, but index is built indicating  the block containing the record with a given value for the key field</li>
+                            <li>Combine the advantages of a sequential file with the possibility of direct access using  the  primary key ( primary key is the field that is used to control the sequence of the records).</li>
+                        </ul>
+                    <table>
+                        <tr>
+                            <th>Techniques</th>
+                            <th>Advantages</th>
+                            <th>Disadvantages</th>
+                        </tr>
+                        <tr>
+                            <td><b>i. Sequential</b></td>
+                        <td>
+                        <ul>
+                            <li>Simple file design</li>
+                            <li>Very efficient when most of the records must be processed, e.g., Payroll</li>
+                            <li>Very efficient if the data has a natural order</li>
+                            <li>Can be stored on inexpensive devices like magnetic tape</li>
+                        </ul>
+                        </td>
+                        <td>
+                        <ul>
+                            <li>Entire file must be processed even if a single record is to be searched</li>
+                            <li>Transactions have to be sorted before processing</li>
+                            <li>Overall processing is slow</li>
+                        </ul>
+                        </td>
+                        </tr>
+                        <tr>
+                            <td><b>ii. Direct</b></td>
+                            <td>
+                            <ul>
+                                <li>Any record can be directly accessed</li>
+                                <li>Speed of record processing is very fast</li>
+                                <li>Up-to-date file because of online updating</li>
+                                <li>Concurrent processing is possible</li>
+                            </ul>
+                            </td>
+                            <td>
+                            <ul>
+                                <li>More complex than sequential</li>
+                                <li>Does not fully use memory locations</li>
+                                <li>More security and backup problems</li>
+                            </ul>
+                            </td>
+                            </tr>
+                    </table>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 3.1.3 Describe the directory structure:Storage structure, Directory structure, Single-level directory, Two-level directory-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">3.1.3 Describe the directory structure:Storage structure, Directory structure, Single-level directory, Two-level directory</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <p>1. Storage Structure</p>
+                            <ul>
+                            <ul>
+                                <li>A disk can be used in its entirety for a file system</li>
+                                <li>Sometimes, though  it is desirable to place multiple  file  systems on a disk or to use parts of a disk for a file system  and other parts for other things, such as swap space.</li>
+                                <li>These parts are known as partitions, slices or minidisks</li>
+                                <li>A file system can be created on each of these parts of the disk.</li>
+                            </ul>
+                        </ul>
+<!--2-->
+                        <ul>
+                        <p>2. Directory Structure</p>
+                            <ul>
+                            <ul>
+                                <p align="center"> <img src="chapter3notes\directory_structure.png" alt="Directory Structure" width="250" height="250"> </p>
+                                <li>Both the directory structure and the files reside on disk. Backups of these two structures may be kept on tapes.</li>
+                            </ul>
+                        </ul>
+
+                        <!--3-->
+                        <ul>
+                        <p>3. Single – Level Directory</p>
+                            <ul>
+                            <ul>
+                                <li>In single level directory system there is only one directory at the top. Which is also called as the root directory</li>
+                                <li>All the files are present in the root directory only and user cannot create sub directories under the root directory</li>
+                                <p align="center"> <img src="chapter3notes\single_directory_structure.png" alt="Single Level Directory" width="400" height="200"> </p>
+                            </ul>
+                        </ul>
+
+                        <!--4-->
+                        <ul>
+                        <p>4. Two – Level Directory</p>
+                            <ul>
+                                <li>User are allow to create a directory  directly inside the root directory</li>
+                                <li>This design will help users to keep their  files separately under their own directories</li>
+                                <li>This allow having a file with same name more than once on the disk but under different user directories</li>
+                                <p align="center"> <img src="chapter3notes\two_level_directory.png" alt="Two Level Directory" width="400" height="200"> </p>
+                            </ul>
+                            <h3>Differences Between Single – Level & Two – Level Directory</h3>
+
+                            <table>
+                            <tr>
+                                <th>Single – Level Directory</th>
+                                <th>Two – Level Directory</th>
+                            </tr>
+                            <tr>
+                                <td>Simple structure</td>
+                                <td>Solves the name collision problem - different users may have the same file names</td>
+                            </tr>
+                            <tr>
+                                <td>All files in same category</td>
+                                <td>Effective isolation of one user from others</td>
+                            </tr>
+                            <tr>
+                                <td>Easy to support and understand</td>
+                                <td>Efficient searching</td>
+                            </tr>
+                            </table>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 3.1.4 Describe the various methods of file allocation: Contiguous file allocation, Linked file allocation,Indexed file allocation-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">3.1.4 Describe the various methods of file allocation: Contiguous file allocation, Linked file allocation,Indexed file allocation</a>
+                    <div class="dropdown-content">
+                        <!--1-->
+                        <ul>
+                        <p>1. Contiguous File Allocation</p>
+                        <ul>
+                                <li>Advantages : Any record found once starting address,  size known</li>
+                                <li>Disadvantages : Difficult file expansion, fragmentation</li>
+                        </ul>
+                        <h3>Example of Contiguous Allocation</h3>
+                        <p align="center"> <img src="chapter3notes\contigous_allocation.png" alt="Two Level Directory" width="400" height="250"> </p>
+                    <!--2. -->
+                    <ul>
+                        <p>2. Linked List Non-Contiguous(using blocks)</p>
+                        <ul>
+                                <li>Files use any available disk storage space</li>
+                                <li>File records stored in contiguous manner : If enough empty space</li>
+                                <li>Remaining file records and additions : Stored in other disk sections (extents), Extents, Linked together with pointers, Physical size determined by operating  system Usually 256 bytes</li>
+                                <li>File extents linked in two ways</li>
+                                <p>1. Storage level</p>
+                                <ul>
+                                    <li>Each extent points to next one in sequence</li>
+                                    <li>Directory entry</li>
+                                    <li>Filename, storage location of first extent, location of last extent, total number of extents (not counting first)</li>
+                                </ul>
+                                <p>2. Directory level</p>
+                                <ul>
+                                    <li>Each extent listed with physical address, size, pointer to next extent</li>
+                                    <li>Null pointer indicates last one</li>
+                                </ul>
+                                <p>A file of 5 blocks might start at  block 9, continue at block 16, then block 1, block 10 and finally block 25</p>
+                                <p align="center"> <img src="chapter3notes\non_contigous.png" alt="Non Contigous" width="400" height="300"> </p>
+                        </ul>
+
+                    <!--3. -->
+                    <ul>
+                        <p>3. Linked list non-contiguous allocation (using index)</p>
+                        <ul>
+                                <li>Allows direct record access</li>
+                                <li>Every file has own index block</li>
+                                <li>Supports sequential and direct access</li>
+                        </ul>
+                        <p align="center"> <img src="chapter3notes\non_contigous_index.png" alt="Non Contigous Index" width="400" height="300"> </p>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 3.1.5 Describe the two free space management techniques:using bit maps / bit vector, using linked list-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">3.1.5 Describe the two free space management techniques:using bit maps / bit vector, using linked list</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <p>1. Using bitmaps</p>
+                            <ul>
+                                <li>Frequently free space list is implemented as a bit map</li>
+                                <li>Also known as bit vector</li>
+                                <li>A bit map contains one bit for each block in memory : If block is free, the bit is 1. If block is allocated, the bit is 0</li>
+                                <p align="center"> <img src="chapter3notes\bitmaps.png" alt="Monolithic" width="400" height="200"> </p>
+                            </ul>
+                            <h3>Advantage of bit map over free lists</h3>
+                            <ul>
+                                <li>The file system can quickly determine if contiguous blocks are available at certain locations on secondary storage</li>
+                            </ul>
+                            <h3>Disadvantage of bit map</h3>
+                            <ul>
+                                <li>The file system may need to search the entire bit map to find a free block, resulting in substantial execution overhead</li>
+                            </ul>
+                <!--2-->
+                        <ul>
+                        <p>2. Using Link List</p>
+                        <h3>Benefit of Linked File Allocation </h3>
+                            <ul>
+                                <li>Simple because need only starting address.</li>
+                                <li>Free space management system implemented</li>
+                                <li>No waste space</li>
+                            </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 3.1.6 State the benefits and weaknesses of using each of the file allocation method-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">3.1.6 State the benefits and weaknesses of using each of the file allocation method</a>
+                    <div class="dropdown-content">
+                        <!--1-->
+                        <ul>
+                        <p>1. Contigous File Allocation </p>
+                            <ul>
+                                <li>Advantages : Any record found once starting address,  size known, Easy direct access</li>
+                                <li>Disadvantages : Difficult file expansion, fragmentation</li>
+                            </ul>
+                    <!--2. -->
+                    <ul>
+                        <p>2. Linked File Allocation</p>
+                            <ul>
+                                <li>Advantages : There is no external fragmentation because any free block can be used to satisfy a request</li>
+                                <li>Disadvantages : Inefficient to support direct-access</li>
+                            </ul>
+                    <!--3-->
+                    <ul>
+                        <p>3. Indexed file allocation</p>
+                            <ul>
+                                <li>Advantages : This supports direct access to the blocks occupied by the file and therefore provides fast access to the file blocks</li>
+                                <li>Disadvantages : The pointer overhead for indexed allocation is greater than linked allocation</li>
+                            </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 3.2.1 Describe the types of operations that can be controlled-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">3.2.1 Describe the types of operations that can be controlled : Read, Write, Execute, Append, Delete, List</a>
+                    <div class="dropdown-content">
+                        <br>
+                        <table>
+                            <tr>
+                                <th>Permission</th>
+                                <th>Meaning for Files</th>
+                                <th>Meaning for Folders</th>
+                            </tr>
+                            <tr>
+                                <td>1. Read</td>
+                                <td>Permits viewing or accessing of the file's contents</td>
+                                <td>Permits viewing and listing of files and subfolders</td>
+                            </tr>
+                            <tr>
+                                <td>2. Write</td>
+                                <td>Permits writing or rewriting to a file</td>
+                                <td>Permits adding of files and subfolders</td>
+                            </tr>
+                            <tr>
+                                <td>3. Execute</td>
+                                <td>Permits loading the file into memory and executing it</td>
+                                <td>Permits viewing and listing of files and subfolders as well as executing of files; inherited by files and folders</td>
+                            </tr>
+                            <tr>
+                                <td>4. Append</td>
+                                <td>Permits reading and writing of the file; allows deletion of the file</td>
+                                <td>Permits reading and writing of files and subfolders; allows deletion of the folder</td>
+                            </tr>
+                            <tr>
+                                <td>5. List Folder Contents</td>
+                                <td>Permits listing the name and attributes of the file</td>
+                                <td>Permits viewing and listing of files and subfolders as well as executing of files; inherited by folders only</td>
+                            </tr>
+                            <tr>
+                                <td>6. Full Control</td>
+                                <td>Permits reading, writing, changing, and deleting of the file</td>
+                                <td>Permits reading, writing, changing, and deleting of files and subfolders</td>
+                            </tr>
+                        </table>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 3.2.2 Describe the Access Control Matrix approach in protection problems: Access Control List, Capability List-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">3.2.2 Describe the Access Control Matrix approach in protection problems: Access Control List, Capability List</a>
+                    <div class="dropdown-content">
+                        <!--1-->
+                        <ul>
+                        <p>1. Access Control List</p>
+                            <ul>
+                                <li>The access control list is a modification of the access control matrix</li>
+                                <li>Each file is entered in the list and contains the names of the users who are allowed to access it and the type of access each is permitted.</li>
+                                <li>In other words, Access Control Lists are created by placing on each object a list of users and their associated rights related to that object</li>
+                                <p align="center"> <img src="chapter3notes\acllist.png" alt="AC List" width="400" height="250"> </p>
+                            </ul>
+                    <!--2. -->
+                    <ul>
+                        <p>2. Capability List</p>
+                            <ul>
+                                <li>The C-List may be equated to a concert ticket, which allows the holder access to a seat in a specific part of the concert hall. This may, for example, be : at the orchestra level or the mezzanine level</li>
+                                <li>A capability list shows the access control information from a different perspective</li>
+                                <li>In this case, the access control matrix is spilt into rows with each row representing one subject</li>
+                                <li>A capability list is attached to a subject and specifies its related objects</li>
+                                <li>Each entry in the list is a capability which is a pair of objects and a set of access operations</li>
+                                <p align="center"> <img src="chapter3notes\clist.png" alt="C List" width="400" height="250"> </p>
+                            </ul>
+                    </div>
+                </li>
+            </ul>
+
+
+        </div>
+    </div>
+	
+	<br>
+
+
+    <!-- Footer Section -->
+    <div class="footer">
+        <p>© 2024 Interactive OS Learning. All rights reserved.</p>
+    </div>
+
+    <script>
+
+        // JavaScript for expanding/collapsing the dropdowns
+        document.querySelectorAll('.dropdown').forEach(function(dropdown) {
+            dropdown.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdown.classList.toggle('active');
+            });
+        });
+
+        // JavaScript for changing font size
+        const root = document.documentElement;
+
+        document.querySelector('.nav-font-size-controls .small').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-small)'); // Small
+        });
+
+        document.querySelector('.nav-font-size-controls .medium').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-medium)'); // Medium
+        });
+
+        document.querySelector('.nav-font-size-controls .large').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-large)'); // Large
+        });
+
+    </script>
+</body>
+</html>

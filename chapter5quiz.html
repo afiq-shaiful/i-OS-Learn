@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build The Tower Quiz Game</title>
+    
+    <!-- Google Fonts Link for Google Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Google Sans', sans-serif;
+            background: radial-gradient(circle, #ff6347, #ff1493);
+            color: white;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #fff;
+            text-shadow: 4px 4px 10px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            animation: fadeIn 1.5s ease;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .tower {
+            width: 200px;
+            height: 500px;
+            background: linear-gradient(to bottom, #1e1e1e, #444);
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            position: relative;
+            margin-bottom: 40px;
+            overflow: hidden;
+            display: flex;
+            justify-content: flex-end;
+            flex-direction: column-reverse;
+        }
+
+        .block {
+            width: 100%;
+            height: 50px;
+            background: #76c7c0;
+            margin-top: 2px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform-origin: bottom;
+            animation: blockRise 0.6s ease-out;
+        }
+
+        @keyframes blockRise {
+            0% { transform: scaleY(0); }
+            100% { transform: scaleY(1); }
+        }
+
+        input[type="text"] {
+            width: 280px;
+            padding: 15px;
+            margin: 10px;
+            font-size: 18px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            background-color: #fff;
+            color: #333;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            background-color: #f7f7f7;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 20px;
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            margin-top: 25px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+            transform: translateY(-5px);
+        }
+
+        .btn-back {
+            padding: 12px 24px;
+            font-size: 18px;
+            background-color: #f1c40f;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-back:hover {
+            background-color: #db6015;
+            transform: translateY(-5px);
+        }
+
+        .incorrect {
+            background-color: #f44336;
+            color: white;
+            font-size: 20px;
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .correct {
+            background-color: #4caf50;
+            color: white;
+            font-size: 20px;
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+        }
+
+        #question {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #ffcc00;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        #answer-feedback {
+            font-size: 20px;
+            margin-top: 20px;
+        }
+
+        .progress-container {
+            width: 300px;
+            background-color: #f3f3f3;
+            border-radius: 8px;
+            margin-top: 20px;
+            height: 25px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #76c7c0, #4caf50);
+            width: 0%;
+            border-radius: 8px;
+            text-align: center;
+            line-height: 25px;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .score {
+            font-size: 24px;
+            margin-top: 10px;
+            color: #ffcc00;
+            font-family: 'Google Sans', sans-serif;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 1s ease-out;
+        }
+		
+		/* Responsive Styles */
+        @media (max-width: 768px) {
+        .tower {
+			width: 300px;
+            height: 90%;
+            }
+			
+		.block {
+            width: auto;
+            height: 20px;
+        }
+			
+			
+		#question {
+			font-size: 18px;
+			}
+		
+		#answer-feedback {
+            font-size: 18px;
+            margin-top: 20px;
+        }
+		
+    </style>
+</head>
+<body>
+
+	<button class="btn-back" onclick="goBack()">Back</button>
+    <h1>Chapter 5 : Tower Quiz Game</h1>
+
+    <div id="question">What is the capital of France?</div>
+
+    <input type="text" id="answer" placeholder="Your Answer">
+    <button onclick="checkAnswer()">Check Answer</button>
+
+    <div id="answer-feedback"></div>
+
+    <div class="tower" id="tower">
+        <!-- Blocks will be added here -->
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-bar">0%</div>
+    </div>
+
+    <div class="score" id="score">Score: 0</div>
+
+    <script>
+        let towerHeight = 0;
+        const maxHeight = 7;
+        const totalQuestions = 7; // Total number of questions
+        let score = 0;
+
+        const questions = [
+            { question: 'Android was developed by a company named', answer: 'google' },
+            { question: 'The latest iOS version for now is', answer: 'ios 18' },
+            { question: 'There are two of method for installing application and content sources on mobile devices, which is push and...', answer: 'pull' },
+            { question: 'Apple has its own voice command, and it was...', answer: 'siri' },
+            { question: 'The default browser for Android is Google...', answer: 'chrome' },
+            { question: 'Previously, Microsoft default browser was Internet Explorer. But after Internet Explorer was ended, they changed their default browser to...', answer: 'microsoft edge' },
+            { question: 'Kernel that was used by Android was...', answer: 'linux' }
+        ];
+
+        let currentQuestionIndex = 0;
+
+        function displayNextQuestion() {
+            if (currentQuestionIndex < questions.length) {
+                document.getElementById('question').textContent = questions[currentQuestionIndex].question;
+                document.getElementById('answer').value = '';
+                document.getElementById('answer-feedback').textContent = '';
+            }
+        }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById('answer').value.trim().toLowerCase();
+            const feedback = document.getElementById('answer-feedback');
+
+            if (userAnswer === questions[currentQuestionIndex].answer && towerHeight < maxHeight) {
+                towerHeight++;
+                score++;
+                feedback.textContent = "Correct! You added a block to the tower.";
+                feedback.className = "correct";
+                addBlock();
+                currentQuestionIndex++;
+                displayNextQuestion();
+                updateProgress();
+            } else if (userAnswer !== questions[currentQuestionIndex].answer) {
+                feedback.textContent = "Incorrect! No block added.";
+                feedback.className = "incorrect";
+            }
+
+            if (currentQuestionIndex === questions.length) {
+                feedback.textContent = "Congratulations! You've answered all questions!";
+            }
+        }
+
+        function addBlock() {
+            const tower = document.getElementById('tower');
+            if (towerHeight <= maxHeight) {
+                const block = document.createElement('div');
+                block.classList.add('block');
+                tower.appendChild(block);
+            }
+
+            if (towerHeight === maxHeight) {
+                alert("Congratulations! You've built the tower to its maximum height!");
+            }
+        }
+
+        function updateProgress() {
+            const progressBar = document.getElementById('progress-bar');
+            const progress = (score / totalQuestions) * 100;
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = progress.toFixed(0) + '%';
+
+            document.getElementById('score').textContent = `Score: ${score}`;
+        }
+
+        function goBack() {
+            window.history.back(); // Goes to the previous page in history
+        }
+
+        displayNextQuestion();
+
+        // Add event listener for the "Enter" key press
+        document.getElementById('answer').addEventListener('keypress', function (event) {
+            if (event.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive OS Learning</title>
+    <style>
+        :root {
+            --font-size-small: 14px;
+            --font-size-medium: 16px;
+            --font-size-large: 18px;
+            --current-font-size: var(--font-size-medium); /* Default size */
+        }
+
+        body {
+            background-color: #f0f0f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url("background2.jpg");
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: 'Verdana', sans-serif;
+            margin: 0;
+            min-height: 100vh; /* Ensure the body takes full viewport height */
+            box-sizing: border-box;
+        }
+
+        .main-content {
+            flex: 1; /* Allow main content to grow and take available space */
+            width: 100%;
+        }
+
+        .banner {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            color: #00FF99;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .banner h1 {
+            font-size: 2.25em; /* Relative to body font size */
+            text-transform: uppercase;
+            color: #00FF99;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .digital-box {
+            display: inline-block;
+            background-color: #222;
+            padding: 10px 40px;
+            border: 3px solid #444;
+            border-radius: 10px;
+            font-size: 1.75em; /* Relative to body font size */
+            color: #00FF99;
+            text-shadow: 0px 0px 8px #00FF99; /* Glowing effect */
+        }
+		
+		.nav-container {
+			background-color: rgba(255, 215, 0, 0.8); /* Golden translucent background */
+			padding: 15px 30px;
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			box-sizing: border-box;
+			border-radius: 10px; /* Slightly rounded corners */
+			box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for floating effect */
+			backdrop-filter: blur(10px); /* Blurs content behind */
+			position: sticky;
+			z-index: 1000; /* Ensures it stays above other elements */
+		}
+
+        .nav-links {
+			display: flex;
+			justify-content: center;
+		}
+
+		.nav-container a {
+			color: #2c3e50; /* Darker text color for contrast */
+			text-align: center;
+			padding: 12px 18px;
+			text-decoration: none;
+			margin: 0 10px;
+			font-size: var(--current-font-size);
+			transition: color 0.3s ease, transform 0.3s ease;
+			font-weight: bold;
+			position: relative;
+		}
+
+		/* Hover effect with underline and slight scale */
+		.nav-container a:hover {
+			color: #2980b9; /* Blue hover color */
+			transform: scale(1.1); /* Slight zoom on hover */
+		}
+
+		/* Underline effect for links on hover */
+		.nav-container a::after {
+			content: "";
+			position: absolute;
+			width: 0;
+			height: 2px;
+			bottom: 0;
+			left: 50%;
+			background-color: #2980b9; /* Matches hover color */
+			transition: width 0.3s ease, left 0.3s ease;
+		}
+
+		.nav-container a:hover::after {
+			width: 100%; /* Expands underline */
+			left: 0;
+		}
+
+        /* Font Size Controls within Navigation Bar */
+        .nav-font-size-controls {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-font-size-controls button {
+            padding: 5px 10px;
+            margin: 0 2px;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+            background-color: #666;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .nav-font-size-controls button.small {
+            background-color: #f44336;
+        }
+
+        .nav-font-size-controls button.medium {
+            background-color: #ff9800;
+        }
+
+        .nav-font-size-controls button.large {
+            background-color: #4CAF50;
+        }  
+
+        /* Footer styling */
+        .footer {
+            width: 100%;
+            background-color: #333;
+            color: white;
+            text-align: center;
+            font-size: inherit; /* Inherit from body */
+            box-sizing: border-box;
+            margin-top: auto; /* Add this to make the footer stick to the bottom */
+        }
+
+
+        /* Section styles */
+        .section {
+            display: none;
+            padding: 20px;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Home section styles */
+        .home-section {
+            text-align: center;
+            font-size: var(--current-font-size); /* Apply font size to body */
+
+        }
+
+        .home-section h2 {
+            font-size: 1.75em;
+            color: #F8F8FF;
+            line-height: 1.2em;
+            margin-bottom: 10px;
+        }
+		
+		.container {
+            display: flex;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            max-width: 800px;
+            width: 90%;
+			margin : 10px
+        }
+		.course-details {
+			margin:15px;
+			}
+
+
+
+        .image-container {
+    background-color: transparent; /* Set background to transparent */
+    display: inline-flex; /* Use inline-flex to let the container wrap around the image */
+    justify-content: center;
+    align-items: center;
+    padding: 0; /* Remove padding to let the container size follow the image */
+    margin: 20px; /* Add margin for space around the container */
+    border-radius: 10px; /* Optional, for rounded corners */
+}
+
+.image-container img {
+    width: auto; /* Maintain the image's natural width */
+    height: auto; /* Maintain the image's natural height */
+    max-width: 100%; /* Ensure the image doesn't exceed the container */
+    max-height: 100%; /* Ensure the image doesn't exceed the container */
+    border-radius: 10px; /* Optional, for rounded corners on the image */
+}
+
+        .chapter-explore {
+            padding: 30px;
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .chapter-explore h1 {
+            font-size: 1.8em;
+            color: #2D3748;
+            margin-bottom: 15px;
+        }
+
+        .chapter-explore p {
+            margin-bottom: 15px;
+            font-size: 1em;
+            color: #4A5568;
+        }
+
+        .enter-btn {
+            display: inline-block;
+            background-color: #3182CE;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .enter-btn:hover {
+            background-color: #2B6CB0;
+        }
+		/* Responsive Styles */
+        @media (max-width: 768px) {
+        .nav-container {
+			flex-direction: column;
+			width: 100%;
+            }
+		.nav-links {
+			flex-direction: column;
+			}
+			
+		.container {
+			width: 80%;
+			display: flex;
+			padding-right : 15px;
+		}
+		
+		.container h1 {
+			font-size : 1.75em;
+			}
+			
+		.digital-box {
+            display: inline-block;
+			width: 200px;
+        }
+		
+		.image-container {
+			width : 500px;
+		}
+	   	
+			
+</style>
+</head>
+<body
+    <header>
+        <!-- Banner Section -->
+        <div class="banner">
+            <div class="digital-box">
+                Interactive OS Learning (i-OS Learn)
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Bar Below the Banner -->
+    <div class="nav-container">
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="nota.html">Notes</a>
+            <a href="quiz.html">Gamified Quiz</a>
+            <a href="about_us.html">About Us</a>
+            <a href="contact_us.html">Contact Us</a>
+        </div>
+        <!-- Font Size Controls within Navigation Bar -->
+        <div class="nav-font-size-controls">
+            <button class="small">A -</button>
+            <button class="medium">A</button>
+            <button class="large">A +</button>
+        </div>
+    </div>
+
+<br>
+    <div class="container">
+        <div class="image-container">
+            <br>
+            <img src="cover_page\chapter1_notes.png" alt="Course Icon">
+        </div>
+        <div class="course-details">
+            <h1>CHAPTER 1 : INTRODUCTION TO OPERATING SYSTEM</h1>
+            <p>1.1.1 Definition of Operating System</p>
+            <p>1.1.2 Identify the basic functions of OS</p>
+            <p>1.1.3 Describe the various operating system structure:Monolithic, Layered, Microkernel, Networked and distributed</p>
+            <p>1.1.4 Describe various architecture of operating systems used in different platforms:Single Processor System ,Multiprocessor system, Clustered system</p>
+            <p>1.1.5 Describe the following concepts in relation to operating system :multitasking, multiprogramming, Time sharing ,Buffering, Spooling, Caching</p>
+            <p>1.1.6 Describe the components of operating system: kernel, shell, file system</p>
+            <p>1.1.7 Identify the different interfaces of operating systems: command line, Voice Actuated, Graphical User Interface (GUI), Web Form</p>
+
+            <a href="notes_chap1.html" class="enter-btn">EXPLORE CHAPTER</a>
+            <p></p>
+        </div>
+    </div>
+<br>
+    <!--Chapter 2-->
+    <div class="container">
+        <div class="image-container">
+            <br>
+            <img src="cover_page\chapter2_notes.png" alt="Course Icon">
+        </div>
+        <div class="course-details">
+            <h1>CHAPTER 2 : MEMORY MANAGEMENT OF OPERATING SYSTEM</h1>
+            <p>2.1.1 Define the function of memory manager</p>
+            <p>2.1.2 Describe the characteristics of the different levels in the hierarchy of memory organization.</p>
+            <p>2.1.3 Describe memory management strategies:Fetch, Placement (Best-fit, First-fit and Worst-fit), Replacement</p>
+            <p>2.1.4 Identify between resident and transient routines</p>
+            <p>2.1.5 Describe the memory swapping technique during system processing</p>
+            <p>2.1.6 Describe Fixed-partition memory management as applied in multiprogramming systems.</p>
+            <p>2.1.7 Describe how virtual memory works in relation to the following: Segmentation, Paging</p>
+            <p>1.1.8 Identify the different interfaces of operating systems: command line</p>
+            <p>2.2.1 Explain the major system resource types within a computer system:CPU time,Memory, hard disk space, network throughput, electrical power, external devices, I/O operations</p>
+            <p>2.2.2 Describe the various process states:created/new, ready, waiting, running, Terminated</p>
+            <p>2.2.3 Describe how the scheduling process is performed by an operating system</p>
+            <p>2.2.4 Describe the role of interrupt in process management</p>
+            <p>2.2.5 Define the purpose of CPU scheduler, Short-term scheduler, Mid-term scheduler, Long-term scheduler</p>
+            <p>2.2.6 Differentiate between preemptive and non-Preemptive technique in scheduling</p>
+            <p>2.2.7 Calculate the average waiting time of the following scheduling algorithms:First In First Out (FIFO), Round Robin, Shortest Job First, Priority, Multilevel Queue, Multilevel Feedback Queue </p>
+            <p>2.2.8 Identify the appropriate scheduling criteria:turn-around time, waiting time, response time</p>
+            <p>2.3 Deadlock</p>
+            <a href="notes_chap2.html" class="enter-btn">EXPLORE CHAPTERS</a>
+            <p></p>
+        </div>
+    </div>
+
+    <br>
+    <div class="container">
+        <div class="image-container">
+            <br>
+            <img src="cover_page\chapter3_front.png" alt="Course Icon">
+        </div>
+        <div class="course-details">
+            <h1>CHAPTER 3 : FILE MANAGEMENT</h1>
+            <p>3.1.1 Describe the concept of the file</p>
+            <p>3.1.2 Describe the following file access techniques: Sequential, Direct, indexed</p>
+            <p>3.1.3 Describe the directory structure:Storage structure, Directory structure, Single-level directory, Two-level directory</p>
+            <p>3.1.4 Describe the various methods of file allocation: Contiguous file allocation, Linked file allocation,Indexed file allocation</p>
+            <p>3.1.5 Describe the two free space management techniques:using bit maps / bit vector, using linked list</p>
+            <p>3.1.6 State the benefits and weaknesses of using each of the file allocation method</p>
+            <p>3.2.1 Describe the types of operations that can be controlled : Read, Write, Execute, Append, Delete, List</p>
+            <p>3.2.2 Describe the Access Control Matrix approach in protection problems: Access Control List, Capability List</p>
+            <a href="notes_chap3.html" class="enter-btn">EXPLORE CHAPTER</a>
+            <p></p>
+        </div>
+    </div>
+
+    <br>
+    <div class="container">
+        <div class="image-container">
+            <br>
+            <img src="cover_page\chapter4_front.png" alt="Course Icon">
+        </div>
+        <div class="course-details">
+            <h1>CHAPTER 4 : WINDOWS OPERATING SYSTEM</h1>
+            <p>4.1.1 Identify the Windows 10 editions : Baseline editions, Organizational editions, Device-specific editions</p>
+            <p>4.1.2 Differentiate between Windows 10 32 bits and Windows 10 64 bits</p>
+            <p>4.1.3 Explain security in Microsoft Windows 10 operating system<</p>
+            <p>4.1.4 Use the utilities program that compatible with Windows 10: Anti-virus software, Windows Firewall, Windows Defender, User Account Control(UAC)</p>
+            <p>4.1.5 Explore the need of Windows Update</p>
+            <p>4.2.1 Explore Personalization and Themes that available in Windows 10</p>
+            <p>4.2.2 Setting up computer’s name</p>
+            <p>4.2.3 Create a system protection for your partitions and drives</p>
+            <p>4.2.4 Setting up the Start Menu and Jumplists</p>
+            <p>4.2.5 Introduce the usage of Gadgets in Windows 10</p>
+            <p>4.2.6 Setting up in installing missing drivers</p>
+            <p>4.2.7 Describe about System Restore</p>
+            <p>4.3.1 Clean Windows 10 by using this tools:Disk Clean-up, Disk Defragmenter, Windows Update, Create Windows Defender</p>
+            <p>4.3.2 Describe elements in Action Centre</p>
+            <p>4.3.3 Configure Windows 10 to the network: Homegroup, Internet, Sharing files, folders and media</p>
+            <a href="notes_chap4.html" class="enter-btn">EXPLORE CHAPTER</a>
+            <p></p>
+        </div>
+    </div>
+
+    <br>
+    <div class="container">
+        <div class="image-container">
+            <br>
+            <img src="cover_page\chapter5_front.png" alt="Course Icon">
+        </div>
+        <div class="course-details">
+            <h1>CHAPTER 5 : OTHERS AND MOBILE DEVICE OPERATING SYSTEM</h1>
+            <p>5.1.1 Describe three primary operating systems in most mobile devices today: Microsoft Windows Phone, Apple iOS , Android</p>
+            <p>5.1.2 Differentiate between Microsoft Windows Phone, Apple iOS and Android mobile operating systems</p>
+            <p>5.1.3 Identify methods for installing application and content sources on mobile devices: Pull, Push</p>
+            <p>5.2.1 Identify Home Screen Items</p>
+            <p>5.2.2 Managing Apps, Widgets, and Folders: Place apps and widgets on the home screen, Move apps and widgets between different home screens, Create folders to which apps will be added and removed, Uninstall apps from the Android device</p>
+            <p>5.3.1 Managing Apps and Folders: Place apps on the home screen, Move apps between different home screens, Create folders to which apps will be added and removed,  Uninstall apps from the iOS device</p>
+            <a href="notes_chap5.html" class="enter-btn">EXPLORE CHAPTER</a>
+            <p></p>
+        </div>
+    </div>
+
+    </div>
+
+<br>
+    <!-- Footer Section -->
+    <div class="footer">
+        <p>© 2024 Interactive OS Learning. All rights reserved.</p>
+    </div>
+
+    <script>
+        
+
+        // JavaScript for changing font size
+        const root = document.documentElement;
+
+        document.querySelector('.nav-font-size-controls .small').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-small)'); // Small
+        });
+
+        document.querySelector('.nav-font-size-controls .medium').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-medium)'); // Medium
+        });
+
+        document.querySelector('.nav-font-size-controls .large').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-large)'); // Large
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive OS Learning</title>
+    <style>
+        :root {
+            --font-size-small: 14px;
+            --font-size-medium: 16px;
+            --font-size-large: 18px;
+            --current-font-size: var(--font-size-medium); /* Default size */
+        }
+
+        body {
+            background-color: #f0f0f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url("background2.jpg"); /* Check if this image exists in the same directory */
+            font-family: 'Verdana', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Banner container */
+        .banner {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            color: #00FF99;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Banner title styling */
+        .banner h1 {
+            font-size: 2.25em;
+            text-transform: uppercase;
+            color: #00FF99;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        /* Digital-style box for title */
+        .digital-box {
+            display: inline-block;
+            background-color: #222;
+            padding: 10px 40px;
+            border: 3px solid #444;
+            border-radius: 10px;
+            font-size: 1.75em;
+            color: #00FF99;
+            text-shadow: 0px 0px 8px #00FF99;
+        }
+
+        .nav-container {
+			background-color: rgba(255, 215, 0, 0.8); /* Golden translucent background */
+			padding: 15px 30px;
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			box-sizing: border-box;
+			border-radius: 10px; /* Slightly rounded corners */
+			box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for floating effect */
+			backdrop-filter: blur(10px); /* Blurs content behind */
+			position: sticky;
+			z-index: 1000; /* Ensures it stays above other elements */
+		}
+
+		.nav-links {
+			display: flex;
+			justify-content: center;
+		}
+
+		.nav-container a {
+			color: #2c3e50; /* Darker text color for contrast */
+			text-align: center;
+			padding: 12px 18px;
+			text-decoration: none;
+			margin: 0 10px;
+			font-size: var(--current-font-size);
+			transition: color 0.3s ease, transform 0.3s ease;
+			font-weight: bold;
+			position: relative;
+		}
+
+		/* Hover effect with underline and slight scale */
+		.nav-container a:hover {
+			color: #2980b9; /* Blue hover color */
+			transform: scale(1.1); /* Slight zoom on hover */
+		}
+
+		/* Underline effect for links on hover */
+		.nav-container a::after {
+			content: "";
+			position: absolute;
+			width: 0;
+			height: 2px;
+			bottom: 0;
+			left: 50%;
+			background-color: #2980b9; /* Matches hover color */
+			transition: width 0.3s ease, left 0.3s ease;
+		}
+
+		.nav-container a:hover::after {
+			width: 100%; /* Expands underline */
+			left: 0;
+		}
+
+        /* Font Size Controls within Navigation Bar */
+        .nav-font-size-controls {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-font-size-controls button {
+            padding: 5px 10px;
+            margin: 0 2px;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+            background-color: #666;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .nav-font-size-controls button.small {
+            background-color: #f44336;
+        }
+
+        .nav-font-size-controls button.medium {
+            background-color: #ff9800;
+        }
+
+        .nav-font-size-controls button.large {
+            background-color: #4CAF50;
+        }
+
+        /* Center container */
+        .center-container {
+            width: 80%;
+            max-width: 1200px;
+            background-color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0. 1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-size: inherit; /* Inherit from body */
+            flex-grow: 1; /* Add this to make the center container take up the remaining space */
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: #ffffff;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            font-size: inherit; /* Inherit from body */
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding-left: 0;
+            width: 100%;
+        }
+
+        .sidebar-menu li {
+            margin: 15px 0;
+            padding: 12px 20px;
+            background-color: #FFE4B5;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: inherit; /* Inherit from body */
+        }
+
+        .sidebar-menu li:hover {
+            background-color: #E9967A;
+            color: black;
+        }
+
+        .sidebar-menu li a {
+            text-decoration: none;
+            color: inherit;
+            font-weight: 500;
+        }
+
+        /* Dropdown content is collapsed by default */
+        .dropdown-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+            opacity: 0;
+            padding-left: 20px;
+        }
+
+        /* For the list inside the dropdown */
+        .dropdown-content ul {
+            list-style: disc;
+            padding-left: 20px;
+        }
+
+        /* Arrow indicator for dropdown */
+        .dropdown-toggle::after {
+            content: "▾";
+            float: right;
+            transition: transform 0.3s ease;
+        }
+
+        /* Rotate arrow when active */
+        .active .dropdown-toggle::after {
+            transform: rotate(-180deg);
+        }
+
+        /* When active, expand the dropdown with animation */
+        .active .dropdown-content {
+            max-height: 100%;
+            opacity: 1;
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+        }
+
+        /* Add animation for nested dropdowns */
+        .nested-dropdown {
+            padding-left: 40px;
+        }
+
+        /* Footer styling */
+        .footer {
+            width: 100%;
+            background-color: #333;
+            color: white;
+            text-align: center;
+            font-size: inherit; /* Inherit from body */
+            box-sizing: border-box;
+            margin-top: auto; /* Add this to make the footer stick to the bottom */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 18px;
+            font-family: Arial, sans-serif;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        a {
+            color: blue;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+		
+		/* Responsive Styles */
+        @media (max-width: 768px) {
+        .nav-container {
+			flex-direction: column;
+			width: 100%;
+            }
+			
+		.nav-links {
+			flex-direction: column;
+			}
+			
+		.digital-box {
+            display: inline-block;
+			width: 200px;
+        }
+		.dropdown-content {
+			overflow-x:auto;
+			flex-direction:column;
+		}
+		
+		.dropdown-content img{
+			flex-direction:column;
+			align-items:center;
+			margin-bottom:10px;
+			}
+
+    </style>
+</head>
+<body>
+
+    <!-- Banner Section -->
+    <div class="banner">
+        <div class="digital-box">
+            Interactive OS Learning (i-OS Learn)
+        </div>
+    </div>
+
+    <!-- Navigation Bar Below the Banner -->
+    <div class="nav-container">
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="nota.html">Notes</a>
+            <a href="quiz.html">Gamified Quiz</a>
+            <a href="about_us.html">About Us</a>
+            <a href="contact_us.html">Contact Us</a>
+        </div>
+        <!-- Font Size Controls within Navigation Bar -->
+        <div class="nav-font-size-controls">
+            <button class="small">A -</button>
+            <button class="medium">A</button>
+            <button class="large">A +</button>
+        </div>
+    </div>
+
+    <!--Subtopic 1.1-->
+    <div class="center-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">1.1.1 Definition of Operating System</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <li>An OS is a program that manages the computer hardware.</li>
+                            <li>Also provide a basis for application program and acts as intermediary between computer user and computer hardware.</li>
+                            <li>Main programming to control the computer.</li>
+                            <li>Provide user interface to translate the task of user, scheduling the tasks, organize the storage and conduct the communication with software.</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+<!--Subtopic 1..12-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">1.1.2 Identify the basic functions of OS</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <li>Booting the computer </li>
+                            <li>Performs basic computer tasks</li>
+                            <li>Provides a user interface</li>
+                            <li>Handles system resources</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 1.13 Describe the various operating system structure:Monolithic, Layered, Microkernel, Networked and distributed-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">1.13 Describe the various operating system structure:Monolithic, Layered, Microkernel, Networked and distributed</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <p>1. Monolithic :</p>
+                            <ul>
+                            <ul>
+                                <li>This system considered as “ The big mess”  because this structure is no structure actually.</li>
+                                <li>The components of monolithic system are unorganized.</li>
+                                <li>Any module can call any other module without any reservation.</li>
+                                <li>The system is a collection of procedures.</li>
+                                <p align="center"> <img src="chapter1notes\monolithic.png" alt="Monolithic" width="300" height="300"> </p>
+                            </ul>
+                        </ul>
+<!--2-->
+                        <ul>
+                        <p>2. Layered :</p>
+                            <ul>
+                            <ul>
+                                <li>This approach breaks up the operating system into different layers.</li>
+                                <li>This allows implementers to change the inner workings, and increases modularity.</li>
+                                <li>As long as the external interface of the routines don’t change, developers have more freedom to change the inner workings of the routines.</li>
+                                <li>The system is a collection of procedures.</li>
+                                <p align="center"> <img src="chapter1notes\layered.png" alt="Layered" width="300" height="300"> </p>
+                            </ul>
+                        </ul>
+
+                        <!--3-->
+                        <ul>
+                        <p>3. Microkernel:</p>
+                            <ul>
+                            <ul>
+                                <li>Component in microkernel communicate directly with one another.</li>
+                                <li>Microkernel validate messages, passes them between the components and grant access to hardware.</li>
+                                <li>Example :  C-DAC microkernel, Mach, Windows NT, Chorus.</li>
+                                <li>Benefits: easier to extend a microkernel.</li>
+                                <p align="center"> <img src="chapter1notes\microkernel.gif" alt="microkernel" width="300" height="300"> </p>
+                            </ul>
+                        </ul>
+
+                        <!--4-->
+                        <ul>
+                        <p>4. Networked and Distributed : </p>
+                            <ul>
+                            <ul>
+                                <li>A network operating system (NOS) is a software program that controls other software and hardware that runs on a network.</li>
+                                <li>It allows multiple networked computers to communicate, share resources, run applications, and send messages.</li>
+                                <li>A computer network can consist of a wireless network, local area network (LAN), a wide area network (WAN), or even two or three computer networks.</li>
+                                <p align="center"> <img src="chapter1notes\nad.png" alt="nad" width="300" height="300"> </p>
+                            </ul>
+                        </ul>
+
+                            <h3>Linux System</h3>
+                            <p align="center"> <img src="chapter1notes\linuxsystem.png" alt="Linux" width="400" height="200"> </p>
+                            <h3>What is Kernel?</h3>
+                            <li>Kernel is the primary part of Linux Os.</li>
+                            <li>Acts as an intermediary between the computer hardware and various programs/application/shell.</li>
+                            <li>Contains the driver to access and communicate with the hardware.</li>
+                            <li>Manages all system function such as memory, task scheduling, how devices are accessed.</li>
+                            <li>The core that provides basic services for all other parts of the operating system.</li>
+                            <h3>Monolithic Kernel</h3>
+                            <p align="center"> <img src="chapter1notes\mono_kernel.png" alt="Mono Kernel" width="300" height="300"> </p>
+                            <ul>A monolithic kernel runs as one large process in a single address space, with all kernel services running within it. Examples include Linux and Unix.</ul>
+                            <h3>Microkernel</h3>
+                            <p align="center"> <img src="chapter1notes\micro_kernel.png" alt="Micro Kernel" width="300" height="300"> </p>
+                            <li>The kernel is divided into separate processes called servers, with some running in kernel space and others in user space. Each server operates independently in its own address space.</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 1.1.4-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">1.1.4 Describe various architecture of operating systems used in different platforms:Single Processor System ,Multiprocessor system, Clustered system</a>
+                    <div class="dropdown-content">
+                        <!--1-->
+                        <ul>
+                        <p>1. Single Processor System</p>
+                        <ul>
+                            <ul>
+                                <li>A single processor is one which the system has single CPU.</li>
+                                <li>In a single processor system only one process can run at a time other processes must wait until the CPU becomes free it means that no more than a process can run in a single processor system.</li>
+                            <div style="display: flex; justify-content: space-between;">
+                                <img src="chapter1notes/single_processor_system.png" alt="single_processor_system" width="300" height="300">
+                                <img src="chapter1notes/single_processor_system2.jpg" alt="single_processor_system2" width="400" height="200">
+                            </div>
+                            
+                            <table border="1">
+                                <thead>
+                                    <tr>
+                                        <th>Type of CPU</th>
+                                        <th>Description</th>
+                                        <th>Capabilities</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Single Core CPU</td>
+                                        <td>Has one core to process different operations; microprocessors were single cores from the early 1970s on</td>
+                                        <td>Word processing, checking email, surfing the Internet, watching videos</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Dual Core CPU</td>
+                                        <td>Has two cores to process operations; able to process more information at the same time</td>
+                                        <td>Flash-enabled web browsing, video and conference chatting</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Quad Core CPU</td>
+                                        <td>Contains two dual core processors in one integrated circuit</td>
+                                        <td>Voice-GPS systems, multi-player gaming, video editing</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <p align="center"> <img src="chapter1notes\dual_processor.jpg" alt="Dual Processor" width="400" height="200"> </p>
+                            </ul>
+                        </ul>
+                    <!--2. -->
+                    <ul>
+                        <p>2. Multiprocessor System</p>
+                        <ul>
+                            <ul>
+                                <li>A computer system in which two or more CPUs share full access to a common RAM.</li>
+                                <li>A multi-core processor is a single computing component with two or more independent actual central processing units (called "cores"), which are the units that read and execute program instructions.</li>
+                                <li>Multiprocessors divide into : Hardware, OS, Synchronization & Scheduling.</li>
+                                <p align="center"> <img src="chapter1notes\multiprocessor.png" alt="Multiprocessor" width="400" height="200"> </p>
+                                <li>Figure : Partitioning multiprocessor memory among four CPUs, but sharing a single copy of the operating system code.</li>
+                            </ul>
+                        </ul>
+
+                    <!--3. -->
+                    <ul>
+                        <p>3. Clustered System</p>
+                        <ul>
+                            <ul>
+                                <li>Allows 2 or more systems to share storage.</li>
+                                <li>A clustered system uses multiple CPUs working together to complete a task. Unlike a parallel system, it connects two or more separate computers, which share storage and are linked through a local network (LAN).</li>
+                                <li>Clustering is usually done to ensure high availability. Cluster software runs on each node, and each node can monitor one or more other nodes over the local network (LAN).</li>
+                            </ul>
+                        </ul>
+
+                        <h3>Example : Cluster Server</h3>
+                                <p align="center"> <img src="chapter1notes\cluster_server.png" alt="Clustered Server" width="300" height="300"> </p>
+                                <h3>Two Forms Clustered System</h3>
+                                <li>Asymmetric Clustering: In this type, one machine is on standby while another runs the application. The standby machine doesn't perform tasks but monitors the active server. If the server fails, the standby machine takes over.</li>
+                                <li>Symmetric Clustering: Here, two or more machines run applications and monitor each other simultaneously. This mode is more efficient since it uses all available machines, but it works only if there are multiple applications to run.</li>
+                        <h3>Product Of OS</h3>
+                            <table border="1">
+                                <thead>
+                                    <tr>
+                                        <th>Product of OS</th>
+                                        <th>Description</th>
+                                        <th>Example</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Closed Source Operating System</td>
+                                        <td>Closed-source programs are owned by an individual or organization and are distributed through various retail channels, including the owner's website. In the case of shareware, a fully functional version can be used, but it may stop working after a limited trial period.</td>
+                                        <td>Windows, MacOS, iOS</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Open Source Operating System</td>
+                                        <td>Open-source software (OSS) is software where the source code is freely available for anyone to study, modify, and distribute. "Open source" means that the code can be accessed and changed by the public at no cost, allowing users to use or adapt the software as they wish, without any restrictions.</td>
+                                        <td>Linux, Unix, Symbian, Android</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 1.1.5-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">1.1.5 Describe the following concepts in relation to operating system :multitasking, multiprogramming, Time sharing ,Buffering, Spooling, Caching</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <p>1. Multitasking :</p>
+                            <ul>
+                            <ul>
+                                <li>Multitasking is the concurrent or inserted execution of two or more jobs by a single CPU.</li>
+                                <li>Multitasking is a method where multiple tasks( knowns as processes) share common processing resources</li>
+                                <li>Multitasking solves the problem by scheduling which task may be the one running at any given time, and when another waiting task gets a turn.</li>
+                                <li>Even a computer with more than one CPU called multiprocessor machines), multitasking allow many more task to be run there are CPUs.</li>
+                                <p align="center"> <img src="chapter1notes\monolithic.png" alt="Monolithic" width="300" height="300"> </p>
+                            </ul>
+                        </ul>
+                <!--2-->
+                        <ul>
+                        <p>2. Multiprogramming :</p>
+                            <ul>
+                            <ul>
+                                <li>Multiprogramming allows more processes to be available for execution at one time.</li>
+                                <li>The concept of loading many programs at one time to share a single CPU.</li>
+                                <li>A technique that allows a single processor to process several programs residing simultaneously in main memory.</li>
+                            </ul>
+                        </ul>
+
+                        <!--3-->
+                        <ul>
+                        <p>3. Time Sharing:</p>
+                            <ul>
+                            <ul>
+                                <li>Time sharing is the sharing of a computing resource among many users by means of multiprogramming and multitasking.</li>
+                                <li>Allow a large number of users to interact concurrently with a single computer can lowered the cost providing computing capability.</li>
+                                <li>In a time-shared system, since each action or command is short, each user only needs a small amount of CPU time. The system quickly switches between users, giving the impression that each user has their own computer, when in reality, one computer is shared by many users.</li>
+                            </ul>
+                        </ul>
+
+                        <!--4-->
+                        <ul>
+                        <p>4. Buffering : </p>
+                            <ul>
+                            <ul>
+                                <li>AA buffer is a memory area that stores data while they are being transferred between two devices or between a device and an application. Buffering is done for two reasons : </li>
+                            <ul>
+                                <li>To copes with a speed mismatch between producer and consumer of a stream data.</li>
+                                <li>To adapt between devices that have different data-transfer sizes.</li>
+                            </ul>
+                        </ul>
+                    </ul>
+                </ul>
+
+                        <!--5-->
+                        <ul>
+                        <p>5. Spooling:</p>
+                            <ul>
+                            <ul>
+                                <li>Spool is an acronym for simultaneous peripheral operation on-line.</li>
+                                <li>Send data that is intended for printing or processing on a peripheral device to an intermediate store.</li>
+                            </ul>
+                        </ul>
+                    </ul>
+
+                       <!--6-->
+                        <ul>
+                        <p>6. Caching:</p>
+                            <ul>
+                            <ul>
+                                <li>A cache is a temporary storage area.</li>
+                                <li>For example, when you visit a web page, the files you automatically download are stored in a cache folder on your hard drive, inside the browser's directory. When you revisit the page, the browser retrieves the files from the cache instead of the original server, saving time and reducing network traffic.</li>
+                                <p align="center"> <img src="chapter1notes\caching.png" alt="Caching" width="250" height="300"> </p>
+                                <h3>Example : </h3>
+                                <li>Primary storage caches have several levels, including virtual memory, to store data and instructions used by running programs. The Translation Lookaside Buffer (TLB)is a specialized cache that stores entries from the virtual memory page table, helping to speed up memory access.</li>
+                                <li>track cache - cache used in many hard disks.</li>
+                                <li>database cache - cache used by a database management system.</li>
+                            </ul>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 1.1.6-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">1.1.6 Describe the components of operating system: kernel, shell, file system</a>
+                    <div class="dropdown-content">
+                        <!--1-->
+                        <ul>
+                        <p>1. Kernel</p>
+                        <ul>
+                            <ul>
+                                <li>Kernel or more common definition, the operating system, is the one program that running at all the time on the computer where all else being application program.</li>
+                            </ul>
+                        </ul>
+                    <!--2. -->
+                    <ul>
+                        <p>2. Shell</p>
+                        <ul>
+                            <ul>
+                                <li>The shell (sometimes called the control-card, interpreter, or the command-line interpreter) is a program that reads and interprets control statements is executed automatically.</li>
+                                <li>The function of a shell is quite simple: get the next command statement and execute it.</li>
+                            </ul>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+
+            <!--Subtopic 1.1.7-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">1.1.7 Identify the different interfaces of operating systems: command line, Voice Actuated, Graphical User Interface (GUI), Web Form</a>
+                    <div class="dropdown-content">
+                        <!--1-->
+                        <ul>
+                        <p>1. Command Line</p>
+                        <ul>
+                            <ul>
+                                <li>The command-line interface or command interpreter allows users to directly enter commands that are to be performed by the operating system.</li>
+                                <li>Many of the commands given at this level manipulate files: create, delete, list, print, copy, execute, and so on. Example: MS-DOS and UNIX.</li>
+                            </ul>
+                        </ul>
+                    <!--2. -->
+                    <ul>
+                        <p>2. Voice Actuated</p>
+                        <ul>
+                            <ul>
+                                <li>A voice command device is a device controlled by means of the human voice.</li>
+                                <li>By removing the need to use buttons, dials and switches, consumers can easily operate appliances with their hands full or while doing other tasks.</li>
+                                <li>Example : Microsoft Voice Command for PDAs.</li>
+                            </ul>
+                        </ul>
+
+                    <!--3. -->
+                    <ul>
+                        <p>3. Graphical User Interface (GUI)</p>
+                        <ul>
+                            <ul>
+                                <li>User-friendly graphical user interface allows provides a mouse-based window-and-menu system as an interface.</li>
+                                <li>A GUI provides a desktop metaphor where the mouse is moved to position its pointer on images, or icons, on the screen (the desktop) that represent programs, files, directories, and system functions.</li>
+                            </ul>
+                        </ul>
+
+                    <!--4.-->
+                    <ul>
+                        <p>4. Web Form</p>
+                        <ul>
+                            <ul>
+                                <li>A web form on a webpage lets users input data, which is then sent to a server for processing. For example, web forms can be used to enter shipping or credit card information for ordering products, or to retrieve data, such as when searching on a search engine.</li>
+                                <li>Web forms are created using programming languages like HTML, Perl, PHP, Java, JavaScript, or .NET (including ASP.NET). These languages often include built-in user interface features, such as grids and themes, which reduce the time, cost, and risk of development by simplifying the coding process.</li>
+                            </ul>
+                        </ul>
+                        <h3>System Calls</h3>
+                        <li>User programs are not allowed to access system  resources directly.They must ask the OS to do that for them</li>
+                        <li>OS provides a set of functions that can be called by user programs to request for OS services.These functions are called “system calls.</li>
+                        <li>System calls run in kernel mode.</li>
+                        <li>They can be called by executing a special instruction (trap or software interrupt) which causes processor to switch to the kernel mode and jump to a previously defined location in the kernel.</li>
+                        <p align="center"> <img src="chapter1notes\system_calls.png" alt="System Callsr" width="300" height="300"> </p>
+                        <h3>Application Programming Interface (API)</h3>
+                        <li>An API is a set of functions provided by an operating system or other system software.</li>
+                        <li>An application program calls the functions to request the services.</li>
+                        <li>An API clearly defines how to call functions and what the results are (API is specification, not implementation).</li>
+                        <li>Examples: APIs for file system, graphics user interface, networking, etc.</li>
+                    </div>
+                </li>
+            </ul>
+
+
+        </div>
+    </div>
+<br>
+
+
+    <!-- Footer Section -->
+    <div class="footer">
+        <p>© 2024 Interactive OS Learning. All rights reserved.</p>
+    </div>
+
+    <script>
+
+        // JavaScript for expanding/collapsing the dropdowns
+        document.querySelectorAll('.dropdown').forEach(function(dropdown) {
+            dropdown.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdown.classList.toggle('active');
+            });
+        });
+
+        // JavaScript for changing font size
+        const root = document.documentElement;
+
+        document.querySelector('.nav-font-size-controls .small').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-small)'); // Small
+        });
+
+        document.querySelector('.nav-font-size-controls .medium').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-medium)'); // Medium
+        });
+
+        document.querySelector('.nav-font-size-controls .large').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-large)'); // Large
+        });
+
+    </script>
+</body>
+</html>

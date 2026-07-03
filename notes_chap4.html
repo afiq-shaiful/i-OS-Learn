@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive OS Learning</title>
+    <style>
+        :root {
+            --font-size-small: 14px;
+            --font-size-medium: 16px;
+            --font-size-large: 18px;
+            --current-font-size: var(--font-size-medium); /* Default size */
+        }
+
+        body {
+            background-color: #f0f0f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url("background2.jpg"); /* Check if this image exists in the same directory */
+            font-family: 'Verdana', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Banner container */
+        .banner {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            color: #00FF99;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Banner title styling */
+        .banner h1 {
+            font-size: 2.25em;
+            text-transform: uppercase;
+            color: #00FF99;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        /* Digital-style box for title */
+        .digital-box {
+            display: inline-block;
+            background-color: #222;
+            padding: 10px 40px;
+            border: 3px solid #444;
+            border-radius: 10px;
+            font-size: 1.75em;
+            color: #00FF99;
+            text-shadow: 0px 0px 8px #00FF99;
+        }
+
+        .nav-container {
+			background-color: rgba(255, 215, 0, 0.8); /* Golden translucent background */
+			padding: 15px 30px;
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			box-sizing: border-box;
+			border-radius: 10px; /* Slightly rounded corners */
+			box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for floating effect */
+			backdrop-filter: blur(10px); /* Blurs content behind */
+			position: sticky;
+			z-index: 1000; /* Ensures it stays above other elements */
+		}
+
+		.nav-links {
+			display: flex;
+			justify-content: center;
+		}
+
+		.nav-container a {
+			color: #2c3e50; /* Darker text color for contrast */
+			text-align: center;
+			padding: 12px 18px;
+			text-decoration: none;
+			margin: 0 10px;
+			font-size: var(--current-font-size);
+			transition: color 0.3s ease, transform 0.3s ease;
+			font-weight: bold;
+			position: relative;
+		}
+
+		/* Hover effect with underline and slight scale */
+		.nav-container a:hover {
+			color: #2980b9; /* Blue hover color */
+			transform: scale(1.1); /* Slight zoom on hover */
+		}
+
+		/* Underline effect for links on hover */
+		.nav-container a::after {
+			content: "";
+			position: absolute;
+			width: 0;
+			height: 2px;
+			bottom: 0;
+			left: 50%;
+			background-color: #2980b9; /* Matches hover color */
+			transition: width 0.3s ease, left 0.3s ease;
+		}
+
+		.nav-container a:hover::after {
+			width: 100%; /* Expands underline */
+			left: 0;
+		}
+
+        /* Font Size Controls within Navigation Bar */
+        .nav-font-size-controls {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-font-size-controls button {
+            padding: 5px 10px;
+            margin: 0 2px;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+            background-color: #666;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .nav-font-size-controls button.small {
+            background-color: #f44336;
+        }
+
+        .nav-font-size-controls button.medium {
+            background-color: #ff9800;
+        }
+
+        .nav-font-size-controls button.large {
+            background-color: #4CAF50;
+        }
+
+        /* Center container */
+        .center-container {
+            width: 80%;
+            max-width: 1200px;
+            background-color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0. 1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-size: inherit; /* Inherit from body */
+            flex-grow: 1; /* Add this to make the center container take up the remaining space */
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: #ffffff;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            font-size: inherit; /* Inherit from body */
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding-left: 0;
+            width: 100%;
+        }
+
+        .sidebar-menu li {
+            margin: 15px 0;
+            padding: 12px 20px;
+            background-color: #744c3d;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: inherit; /* Inherit from body */
+        }
+
+        .sidebar-menu li:hover {
+            background-color: #6f6967;
+            color: black;
+        }
+
+        .sidebar-menu li a {
+            text-decoration: none;
+            color: inherit;
+            font-weight: 500;
+        }
+
+        /* Dropdown content is collapsed by default */
+        .dropdown-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+            opacity: 0;
+            padding-left: 20px;
+        }
+
+        /* For the list inside the dropdown */
+        .dropdown-content ul {
+            list-style: disc;
+            padding-left: 20px;
+        }
+
+        /* Arrow indicator for dropdown */
+        .dropdown-toggle::after {
+            content: "▾";
+            float: right;
+            transition: transform 0.3s ease;
+        }
+
+        /* Rotate arrow when active */
+        .active .dropdown-toggle::after {
+            transform: rotate(-180deg);
+        }
+
+        /* When active, expand the dropdown with animation */
+        .active .dropdown-content {
+            max-height: 100%;
+            opacity: 1;
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+        }
+
+        /* Add animation for nested dropdowns */
+        .nested-dropdown {
+            padding-left: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            margin-top: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ccc;
+            vertical-align: top;
+        }
+        th {
+            background-color: #004080; /* Primary blue */
+            color: white;
+            width: 20%;
+            font-size: 1.1em;
+        }
+        td {
+            background-color: #f2f6fc; /* Light blue-gray */
+            font-size: 1em;
+            line-height: 1.5;
+        }
+        tr:nth-child(even) td {
+            background-color: #e8f0fa; /* Slightly darker blue-gray */
+        }
+        em {
+            color: #004080; /* Primary blue for emphasized text */
+            font-style: italic;
+        }
+        strong {
+            color: #004080; /* Primary blue for strong text */
+        }
+
+        /* Footer styling */
+        .footer {
+            width: 100%;
+            background-color: #333;
+            color: white;
+            text-align: center;
+            font-size: inherit; /* Inherit from body */
+            box-sizing: border-box;
+            margin-top: auto; /* Add this to make the footer stick to the bottom */
+        }
+		
+		/* Responsive Styles */
+        @media (max-width: 768px) {
+        .nav-container {
+			flex-direction: column;
+			width: 100%;
+            }
+			
+		.nav-links {
+			flex-direction: column;
+			}
+			
+		.digital-box {
+            display: inline-block;
+			width: 200px;
+        }
+		
+		.dropdown-content {
+			overflow-x:auto;
+			flex-direction:column;
+		}
+		
+		.dropdown-content img{
+			flex-direction:column;
+			align-items:center;
+			margin-bottom:10px;
+			}
+		
+    </style>
+</head>
+<body>
+
+    <!-- Banner Section -->
+    <div class="banner">
+        <div class="digital-box">
+            Interactive OS Learning (i-OS Learn)
+        </div>
+    </div>
+
+    <!-- Navigation Bar Below the Banner -->
+    <div class="nav-container">
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="nota.html">Notes</a>
+            <a href="quiz.html">Gamified Quiz</a>
+            <a href="about_us.html">About Us</a>
+            <a href="contact_us.html">Contact Us</a>
+        </div>
+        <!-- Font Size Controls within Navigation Bar -->
+        <div class="nav-font-size-controls">
+            <button class="small">A -</button>
+            <button class="medium">A</button>
+            <button class="large">A +</button>
+        </div>
+    </div>
+
+    <!--Subtopic 4.1.1 Identify the Windows 10 editions : Baseline editions, Organizational editions, Device-specific editions-->
+    <div class="center-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.1.1 Identify the Windows 10 editions : Baseline editions, Organizational editions, Device-specific editions</a>
+                    <div class="dropdown-content">
+                        <p>1. Baseline editions</p>
+                        <table>
+                            <tr>
+                                <th>Home</th>
+                                <td>Windows 10 Home is designed for use in PCs, tablets, and 2-in-1 PCs. It includes all features directed at consumers.</td>
+                            </tr>
+                            <tr>
+                                <th class="highlight">Pro</th>
+                                <td>Windows 10 Pro includes all features of Windows 10 Home, with additional capabilities that are oriented towards <em>professionals</em> and <em>business environments</em>, such as Active Directory, Remote Desktop, BitLocker, Hyper-V, and Windows Defender Device Guard.</td>
+                            </tr>
+                            <tr>
+                                <th>Pro for Workstations</th>
+                                <td>Windows 10 Pro for Workstations is designed for high-end hardware for intensive computing tasks and supports Intel Xeon, AMD Opteron, and the latest AMD <strong>Epyc</strong> processors; up to four CPUs; up to 6 TB RAM; the <strong>ReFS</strong> file system; Non-Volatile Dual In-line Memory Module (NVDIMM); and remote direct memory access (RDMA).</td>
+                            </tr>
+                        </table>
+
+                        <p>2. Organizational editions</p>
+                        <table>
+                            <tr>
+                                <th>Windows 10S</th>
+                                <td>Is a feature-limited edition of Windows 10 designed primarily for low-end devices in the education market</td>
+                            </tr>
+                            <tr>
+                                <th class="highlight">Windows 10 Education</th>
+                                <td>Is distributed through Academic Volume Licensing. It was built off of Windows 10 Enterprise and initially reported to have the same feature set</td>
+                            </tr>
+                            <tr>
+                                <th>Pro Education</th>
+                                <td>This edition was introduced in July 2016 for hardware partners on new devices purchased with the discounted K–12 academic license</td>
+                            </tr>
+                            <tr>
+                                <th>Windows 10 Enterprise</th>
+                                <td>provides all the features of Windows 10 Pro, with additional features to assist with IT-based organizations</td>
+                            </tr>
+                            <tr>
+                                <th>Enterprise LTSC (Long-Term Servicing Channel)</th>
+                                <td>is a long-term support variant of Windows 10 Enterprise released every 2 to 3 years. Each release is supported with security updates for 10 years after its release, and intentionally receive no feature updates.</td>
+                            </tr>
+                        </table>
+
+                        <p>3. Device-specific editions</p>
+                        <table>
+                            <tr>
+                                <th>Windows 10X</th>
+                                <td>Originally announced for use on dual-screen devices such as the Surface Neo and other potential form factors; </td>
+                            </tr>
+                            <tr>
+                                <th class="highlight">IoT</th>
+                                <td>A rebranded variant of Microsoft's earlier embedded operating systems, Windows Embedded. Designed specifically for use in small footprint, low-cost devices and IoT scenarios. </td>
+                            </tr>
+                            <tr>
+                                <th>Team</th>
+                                <td>A specific edition used by Microsoft's Surface Hub interactive whiteboard</td>
+                            </tr>
+                        </table>
+                        <h3>Windows 10 Installation Requirement</h3>
+                        <table>
+                            <tr>
+                                <th>Processor</th>
+                                <td>1GHz</td>
+                            </tr>
+                            <tr>
+                                <th class="highlight">RAM</th>
+                                <td>1GB for 32 BIT or 2GB for 64BIT</td>
+                            </tr>
+                            <tr>
+                                <th>Hard Disk Space</th>
+                                <td>16GB for 32BIT / 20GB for 64 BIT</td>
+                            </tr>
+                            <tr>
+                                <th>Graphics Card</th>
+                                <td>Direct X9 or later with WDDM 1.0 Driver</td>
+                            </tr>
+                            <tr>
+                                <th>Display</th>
+                                <td>1024 X 600 or Above</td>
+                            </tr>
+                        </table>
+                    </div>
+                </li>
+            </ul>
+
+<!--Subtopic 4.1.2 Differentiate between Windows 10 32 bits and Windows 10 64 bits-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.1.2 Differentiate between Windows 10 32 bits and Windows 10 64 bits</a>
+                    <div class="dropdown-content">
+                    <table>
+                        <tr>
+                            <th>32 bits processor</th>
+                            <th>64 bits processor</th>
+                        </tr>
+                        <tr>
+                            <td>Utilize up to 3.2GB of RAM</td>
+                            <td>Supports up to 2 TB of RAM</td>
+                        </tr>
+                        <tr>
+                            <td>Have lesser security features</td>
+                            <td>Have additional security features</td>
+                        </tr>
+                        <tr>
+                            <td>Memory address space is half of 64-bit</td>
+                            <td>Memory address space twice larger than 32-bit</td>
+                        </tr>
+                        <tr>
+                            <td>Can only run 32-bit version of Windows</td>
+                            <td>Can run either 64-bit or 32-bit version</td>
+                        </tr>
+                        <tr>
+                            <td>Also known as the “x86” version of Windows</td>
+                            <td>Also known as the “x64” version of Windows</td>
+                        </tr>
+                        <tr>
+                            <td>Small data paths</td>
+                            <td>Wider data paths</td>
+                        </tr>
+                    </table>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.1.3 Explain security in Microsoft Windows 10 operating system<-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.1.3 Explain security in Microsoft Windows 10 operating system</a>
+                    <div class="dropdown-content">
+                    <table>
+                            <tr>
+                                <th>Windows Hello</th>
+                                <td>Using facial recognition, a fingerprint, or PIN, Windows Hello is a fast, secure and password-free way to unlock your compatible Windows devices</td>
+                            </tr>
+                            <tr>
+                                <th>Device Encryption</th>
+                                <td>Device encryption is available on a wide range of Windows devices and helps protect your data by encrypting it</td>
+                            </tr>
+                            <tr>
+                                <th>Firewall and network protection</th>
+                                <td>Your Windows device comes withcomprehensive, built-in security features, including firewall and internet protections to help safeguard against viruses, malware and ransomware.</td>
+                            </tr>
+                            <tr>
+                                <th>Internet protection</th>
+                                <td>App & browser control in Windows Security provides the settings for Windows Defender SmartScreen, which helps protect your device from potentially dangerous apps, files, websites and downloads</td>
+                            </tr>
+                            <tr>
+                                <th>Parental controls/protection</th>
+                                <td>Manage screen time, limit access to mature content, control online purchases when you connect your family's Microsoft accounts, and check to make sure the family’s devices are secure and up to date</td>
+                            </tr>
+                            <tr>
+                                <th>Secure Boot</th>
+                                <td>Secure Boot helps prevent malicious software applications and unauthorised operating systems from loading during the system start-up process</td>
+                            </tr>
+                            <tr>
+                                <th>BitLocker device encryption</th>
+                                <td>If your device is lost or stolen, BitLocker and BitLocker To Go put everything on lockdown, so no one else can access your systems or data</td>
+                            </tr>
+                            <tr>
+                                <th>Windows Information Protection (WIP)</th>
+                                <td>WIP helps to protect against potential data leakage without otherwise interfering with the employee experience.</td>
+                            </tr>
+                            <tr>
+                                <th>Windows Defender Antivirus</th>
+                                <td>Windows Defender Antivirus uses the power of the cloud, wide optics, machine learning and behaviour analysis to protect your devices from emerging, sophisticated threats</td>
+                            </tr>
+                        </table>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.1.4 Use the utilities program that compatible with Windows 10: Anti-virus software, Windows Firewall, Windows Defender, User Account Control(UAC)-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.1.4 Use the utilities program that compatible with Windows 10: Anti-virus software, Windows Firewall, Windows Defender, User Account Control(UAC)</a>
+                    <div class="dropdown-content">
+                    <table>
+                            <tr>
+                                <th>Anti-virus Software</th>
+                                <td>Example : McAfee, BullGuard, BitDefender, AVG</td>
+                            </tr>
+                            <tr>
+                                <th>Windows Defender</th>
+                                <td>Windows Defender is an antivirus and malware protection included in your operating system</td>
+                            </tr>
+                            <tr>
+                                <th>Windows Firewall</th>
+                                <td>Windows Firewall prevents unauthorized access from outside to get into your computer. By default, it is turned on to protect your computer and your network.</td>
+                            </tr>
+                            <tr>
+                                <th>User Account Control (UAC)</th>
+                                <td>The Windows User Account Control is a tool that warns you when someone or something attempts to change your computer system settings. When this happens, the screen will alert you until an Administrator can confirm the change</td>
+                            </tr>
+                        </table>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.1.5 Explore the need of Windows Update-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.1.5 Explore the need of Windows Update</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <li>To protect your computer from malicious attacks</li>
+                            <li>It is also important to install software updates, not only to access new features, but also to be on the safe side in terms of security loop holes being discovered in outdated programs</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.2.1 Explore Personalization and Themes that available in Windows 10-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.2.1 Explore Personalization and Themes that available in Windows 10</a>
+                    <div class="dropdown-content">
+                     <table><tr>
+                                <th>Number</th>
+                                <th>Personalization</th>
+                            </tr>
+                            <tr>
+								<td>1</td>
+                                <td>Change your Desktop Wallpaper</td>
+                            </tr>
+                            <tr>
+								<td>2</td>
+                                <td>Setting up a desktop slideshow</td>
+                            </tr>
+                            <tr>
+								<td>3</td>
+                                <td>Change theme on Windows 10</td>
+                            </tr>
+                        </table>   
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.2.2 Setting up computer’s name-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.2.2 Setting up computer’s name</a>
+                    <div class="dropdown-content">
+                     <p align="center"> <img src="chapter4notes\Setting_up_Computer_Name.png" alt="Setting Up Computer Name" width="500" height="400"> </p>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.2.3 Create a system protection for your partitions and drives-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.2.3 Create a system protection for your partitions and drives</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <p align="center"> <img src="chapter4notes\system_partition.png" alt="Partition" width="350" height="500"> 
+                            <li>After System Protection is turned on, Windows 10 will create restores points automatically</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.2.4 Setting up the Start Menu and Jumplists-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.2.4 Setting up the Start Menu and Jumplists</a>
+                    <div class="dropdown-content">
+                        <p align="center"> <img src="chapter4notes\start_menu.png" alt="Start Menu" width="500" height="350"> 
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.2.5 Introduce the usage of Gadgets in Windows 10-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.2.5 Introduce the usage of Gadgets in Windows 10</a>
+                    <div class="dropdown-content">
+					<table><tr>
+                                <th>Number</th>
+                                <th>Widget</th>
+                            </tr>
+                            <tr>
+								<td>1</td>
+                                <td>Widget Launcher</td>
+                            </tr>
+                            <tr>
+								<td>2</td>
+                                <td>Windows Desktop Gadgets</td>
+                            </tr>
+                            <tr>
+								<td>3</td>
+                                <td>8GadgetPack</td>
+                            </tr>
+							<tr>
+								<td>4</td>
+                                <td>Rainmeter</td>
+                            </tr>
+                        </table>  
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.2.6 Setting up in installing missing drivers-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.2.6 Setting up in installing missing drivers</a>
+                    <div class="dropdown-content">
+                        <p align="center"> <img src="chapter4notes\missing_driver.png" alt="Missing Driver" width="400" height="400"> 
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.2.7 Describe about System Restore-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.2.7 Describe about System Restore</a>
+                    <div class="dropdown-content">
+                        <p align="center"> <img src="chapter4notes\system_restore.png" alt="System Restore" width="400" height="400"> 
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.3.1 Clean Windows 10 by using this tools:Disk Clean-up, Disk Defragmenter, Windows Update, Create Windows Defender-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.3.1 Clean Windows 10 by using this tools:Disk Clean-up, Disk Defragmenter, Windows Update, Create Windows Defender</a>
+                    <div class="dropdown-content">
+                    <table>
+                            <tr>
+                                <th>Disk Clean-up</th>
+                                <td>To delete temporary files: In the search box on the taskbar, type disk clean-up > select Disk Clean-up >Select the drive you want to clean up, and then select OK. Under Files to delete, select the file types to get rid of. To get a description of the file type, select it > Select O</td>
+                            </tr>
+                            <tr>
+                                <th>Disk Defragmenter</th>
+                                <td>To optimize them:Select the search bar on the taskbar and enter defrag >Defragment and Optimize Drives >Select the disk drive you want to optimize > Optimize </td>
+                            </tr>
+                            <tr>
+                                <th>Windows Update</th>
+                                <td>When you install updates from Windows Update, Windows keeps older versions of the system files around. This allows you to uninstall the updates later. However, if you don’t  plan on ever uninstalling any Windows updates, this is a waste of space. This is safe to delete as long as your computer is working properly and  you don’t plan on uninstalling any updates.</td>
+                            </tr>
+                            <tr>
+                                <th>Create Windows Defender</th>
+                                <td>Start > Windows Security > On the Windows Security screen, check if any antivirus program has been installed and running in your computer> Virus & threat protection > Real-time protection</td>
+                            </tr>
+                        </table> 
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.3.2 Describe elements in Action Centr-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.3.2 Describe elements in Action Centre</a>
+                    <div class="dropdown-content">
+                        <p align="center"> <img src="chapter4notes\action_center.png" alt="Action Center" width="500" height="400"> 
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 4.3.3 Configure Windows 10 to the network: Homegroup, Internet, Sharing files, folders and media-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">4.3.3 Configure Windows 10 to the network: Homegroup, Internet, Sharing files, folders and media</a>
+                    <div class="dropdown-content">
+                        <table border="1">
+							<tr>
+								<th>No.</th>
+								<th>Topic</th>
+								<th>Steps/Description</th>
+							</tr>
+							<tr>
+								<td>1</td>
+								<td>Homegroup</td>
+								<td>
+									<p>- A homegroup is a group of PCs on a home network that can share files and printers.</p>
+									<p>- Using a homegroup makes sharing easier. You can share pictures, music, videos, documents, and printers with other people in your homegroup.</p>
+								</td>
+							</tr>
+							<tr>
+								<td>2</td>
+								<td>Internet</td>
+								<td>
+									<p>- Click Start > Settings > Control Panel > Network and Internet > Network and Sharing Center > Change adapter settings.</p>
+									<p>- Click on the 'Properties' button.</p>
+									<p>- Select 'IP version 4 (TCP/IPv4)' and click 'Properties'.</p>
+									<p>- In the Protocol Properties window, select 'Obtain an IP address automatically' to automatically assign a dynamic IP address from the router (where the DHCP server is turned on) to the computer's network adapter.</p>
+								</td>
+							</tr>
+							<tr>
+								<td>3</td>
+								<td>Sharing Files, Folders, and Media</td>
+								<td>
+									<p>- Make sure each computer you want to share between is connected to the same network, for example, the same router via Ethernet and/or wireless.</p>
+									<p>- Ensure each computer on the network has a different computer name.</p>
+									<p>- Select 'IP version 4 (TCP/IPv4)' and click 'Properties'.</p>
+								</td>
+							</tr>
+						</table>
+                    </div>
+                </li>
+            </ul>
+
+        </div>
+    </div>
+	
+	<br>
+
+
+    <!-- Footer Section -->
+    <div class="footer">
+        <p>© 2024 Interactive OS Learning. All rights reserved.</p>
+    </div>
+
+    <script>
+
+        // JavaScript for expanding/collapsing the dropdowns
+        document.querySelectorAll('.dropdown').forEach(function(dropdown) {
+            dropdown.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdown.classList.toggle('active');
+            });
+        });
+
+        // JavaScript for changing font size
+        const root = document.documentElement;
+
+        document.querySelector('.nav-font-size-controls .small').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-small)'); // Small
+        });
+
+        document.querySelector('.nav-font-size-controls .medium').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-medium)'); // Medium
+        });
+
+        document.querySelector('.nav-font-size-controls .large').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-large)'); // Large
+        });
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive OS Learning</title>
+    <style>
+        :root {
+            --font-size-small: 14px;
+            --font-size-medium: 16px;
+            --font-size-large: 18px;
+            --current-font-size: var(--font-size-medium); /* Default size */
+        }
+
+        body {
+            background-color: #f0f0f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url("background2.jpg");
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: 'Verdana', sans-serif;
+            margin: 0;
+            min-height: 100vh; /* Ensure the body takes full viewport height */
+            box-sizing: border-box;
+        }
+
+        .main-content {
+            flex: 1; /* Allow main content to grow and take available space */
+            width: 100%;
+        }
+
+        .banner {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            color: #00FF99;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .banner h1 {
+            font-size: 2.25em; /* Relative to body font size */
+            text-transform: uppercase;
+            color: #00FF99;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .digital-box {
+            display: inline-block;
+            background-color: #222;
+            padding: 10px 40px;
+            border: 3px solid #444;
+            border-radius: 10px;
+            font-size: 1.75em; /* Relative to body font size */
+            color: #00FF99;
+            text-shadow: 0px 0px 8px #00FF99; /* Glowing effect */
+        }
+
+        .nav-container {
+			background-color: rgba(255, 215, 0, 0.8); /* Golden translucent background */
+			padding: 15px 30px;
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			box-sizing: border-box;
+			border-radius: 10px; /* Slightly rounded corners */
+			box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for floating effect */
+			backdrop-filter: blur(10px); /* Blurs content behind */
+			position: sticky;
+			z-index: 1000; /* Ensures it stays above other elements */
+		}
+
+		.nav-links {
+			display: flex;
+			justify-content: center;
+		}
+
+		.nav-container a {
+			color: #2c3e50; /* Darker text color for contrast */
+			text-align: center;
+			padding: 12px 18px;
+			text-decoration: none;
+			margin: 0 10px;
+			font-size: var(--current-font-size);
+			transition: color 0.3s ease, transform 0.3s ease;
+			font-weight: bold;
+			position: relative;
+		}
+
+		/* Hover effect with underline and slight scale */
+		.nav-container a:hover {
+			color: #2980b9; /* Blue hover color */
+			transform: scale(1.1); /* Slight zoom on hover */
+		}
+
+		/* Underline effect for links on hover */
+		.nav-container a::after {
+			content: "";
+			position: absolute;
+			width: 0;
+			height: 2px;
+			bottom: 0;
+			left: 50%;
+			background-color: #2980b9; /* Matches hover color */
+			transition: width 0.3s ease, left 0.3s ease;
+		}
+
+		.nav-container a:hover::after {
+			width: 100%; /* Expands underline */
+			left: 0;
+		}
+
+        .nav-font-size-controls {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-font-size-controls button {
+            padding: 5px 10px;
+            margin: 0 2px;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+            background-color: #666;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .nav-font-size-controls button.small {
+            background-color: #f44336;
+        }
+
+        .nav-font-size-controls button.medium {
+            background-color: #ff9800;
+        }
+
+        .nav-font-size-controls button.large {
+            background-color: #4CAF50;
+        }
+
+       /* Center container */
+        .center-container {
+            width: 80%;
+            max-width: 1200px;
+            background-color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0. 1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-size: inherit; /* Inherit from body */
+            flex-grow: 1; /* Add this to make the center container take up the remaining space */
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        /* Footer styling */
+        .footer {
+            margin-top: 40px;
+            background-color: #333;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-size: inherit; /* Relative to body font size */
+            width: 100%;
+        }
+
+        /* Section styles */
+        .section {
+            display: none;
+            padding: 20px;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+
+        .chapter-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 20px; /* Spacing between chapter cards */
+        }
+
+        .container {
+            display: flex;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            max-width: 800px;
+            width: 45%;
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        .chapter-wrapper .container {
+            width: 100%;
+            max-width: none;
+            flex: 1 1 45%; /* Ensures equal space between cards */
+        }
+
+        .chapter-explore {
+            padding: 30px;
+            width: 90%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .chapter-explore h1 {
+            font-size: 1.8em;
+            color: #2D3748;
+            margin-bottom: 15px;
+        }
+
+        .chapter-explore p {
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+
+        .enter-btn {
+            display: inline-block;
+            background-color: #808000;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .enter-btn:hover {
+            background-color: #9FE2BF;
+        }
+
+        .enter-btn2 {
+            display: inline-block;
+            background-color: #DE3163;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .enter-btn2:hover {
+            background-color: #FFBF00;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column; /* Stack the navigation items vertically */
+            }
+
+            .chapter-wrapper {
+                flex-direction: column; /* Stack chapter cards vertically */
+            }
+
+            .container {
+                max-width: 50%; /* Make chapter cards full-width on small screens */
+				flex-direction: column; /* Stack chapter cards vertically */
+            }
+			.chapter-wrapper {
+				width : 80%;
+				margin: 0 auto; /* Center horizontally */
+			}
+			
+			.chapter-explore {
+				width: 80%; /* Make chapter cards full-width on small screens */
+        }
+		
+		.digital-box {
+            display: inline-block;
+			width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <!-- Banner Section -->
+        <div class="banner">
+            <div class="digital-box">
+                Interactive OS Learning (i-OS Learn)
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Bar Below the Banner -->
+    <nav class="nav-container">
+        <a href="index.html" onclick="showSection('home')">Home</a>
+        <a href="nota.html" onclick="showSection('notes')">Notes</a>
+        <a href="quiz.html" onclick="showSection('quiz')">Gamified Quiz</a>
+        <a href="about_us.html" onclick="showSection('about')">About Us</a>
+        <a href="contact_us.html" onclick="showSection('contact')">Contact Us</a>
+        <!-- Font Size Controls within Navigation Bar -->
+        <div class="nav-font-size-controls">
+            <button class="small">A -</button>
+            <button class="medium">A</button>
+            <button class="large">A +</button>
+        </div>
+    </nav>
+
+    <!-- Main Content Section -->
+    <main class="main-content">
+        <!-- Notes Section - Set as default by giving it the "active" class -->
+        <div class="section notes-section active" id="notes">
+            <div class="chapter-wrapper">
+                <div class="container">
+                    <!-- CHAPTER 1 BANNER-->
+                    <div class="chapter-explore">
+                        <h3>CHAPTER 1 : INTRODUCTION TO OPERATING SYSTEM</h3>
+                        <a href ="cw33.html" class="enter-btn">MIND CHALLENGE 1</a>
+                        <br>
+						<a href ="quizchapter1/chapter1.html" class="enter-btn">MIND CHALLENGE 2</a>
+						<br>
+                        <a href="https://quizizz.com/join?gc=92532272" class="enter-btn2" target="_blank">MIND CHALLENGE 3</a>
+                    </div>
+                </div>
+         
+                <!-- CHAPTER 2-->
+                <div class="container">
+                    <div class="chapter-explore">
+                        <h3>CHAPTER 2 : MEMORY MANAGEMENT OF OPERATING SYSTEM</h3>
+						<a href ="quizchapter2/chapter2.html" class="enter-btn">MIND CHALLENGE 1</a>
+						<br>
+                        <a href="https://quizizz.com/join?gc=70933439" class="enter-btn2" target="_blank">MIND CHALLENGE 2</a>
+                    </div>
+                </div>
+              
+                <!-- CHAPTER 3-->
+                <div class="container">
+                    <div class="chapter-explore">
+                        <h3>CHAPTER 3 : FILE MANAGEMENT</h3>
+                        <a href ="chapter3quiz.html" class="enter-btn">MIND CHALLENGE 1</a>
+                        <br>
+                        <a href ="https://quizizz.com/join?gc=80815951" class="enter-btn2" target="_blank">MIND CHALLENGE 2</a>
+                    </div>
+                </div>
+
+                <!-- CHAPTER 4-->
+                <div class="container">
+                    <div class="chapter-explore">
+                        <h3>CHAPTER 4 : WINDOWS OPERATING SYSTEM</h3>
+                        <a href ="chapter4quiz.html" class="enter-btn">MIND CHALLENGE 1</a>
+                        <br>
+                        <a href ="https://kahoot.it/challenge/06507848?challenge-id=942e95da-6dea-42ef-96b3-a8850932c3a8_1731387288435" class="enter-btn2" target="_blank">MIND CHALLENGE 2</a>
+                    </div>
+                </div>
+
+                <!-- CHAPTER 5-->
+                <div class="container">
+                    <div class="chapter-explore">
+                        <h3>CHAPTER 5 : OTHERS AND MOBILE DEVICE OPERATING SYSTEM</h3>
+                        <a href ="chapter5quiz.html" class="enter-btn">MIND CHALLENGE 1</a>
+                        <br>
+                        <a href ="https://quizizz.com/join?gc=67856946" class="enter-btn2" target="_blank">MIND CHALLENGE 2</a>
+                    </div>
+                </div>
+
+                <!-- Wholw Topic-->
+                <div class="container">
+                    <div class="chapter-explore">
+                        <h3>TEST YOUR MIND</h3>
+                        <a href ="FYP\g9.html" class="enter-btn">MIND CHALLENGE 1</a>
+                        <br>
+                        <a href ="https://quizizz.com/join?gc=78458821" class="enter-btn2" target="_blank">MIND CHALLENGE 2</a>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <p>© 2024 Interactive OS Learning. All rights reserved.</p>
+    </footer>
+
+    <script>
+
+        // Function to highlight keywords in the content
+function highlightKeyword(keyword) {
+    const content = document.body.innerHTML; // Store original content
+    const regex = new RegExp(`(${keyword})`, 'gi'); // Create regex for keyword
+    const highlightedContent = content.replace(regex, '<span style="background-color: yellow;">$1</span>'); // Highlight matches
+    document.body.innerHTML = highlightedContent; // Update the body with highlighted content
+}
+
+// Check for 'highlight' parameter in the URL
+const urlParams = new URLSearchParams(window.location.search);
+const highlightKeywordParam = urlParams.get('highlight');
+
+if (highlightKeywordParam) {
+    highlightKeyword(highlightKeywordParam); // Highlight the keyword if present
+}
+
+        // JavaScript for expanding/collapsing the dropdowns
+        document.querySelectorAll('.dropdown').forEach(function(dropdown) {
+            dropdown.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdown.classList.toggle('active');
+            });
+        });
+        // Function to show the selected section
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                section.classList.remove('active'); // Hide all sections
+            });
+            document.getElementById(sectionId).classList.add('active'); // Show the selected section
+        }
+
+        // Adjust font size on button click
+        const smallBtn = document.querySelector('.nav-font-size-controls .small');
+        const mediumBtn = document.querySelector('.nav-font-size-controls .medium');
+        const largeBtn = document.querySelector('.nav-font-size-controls .large');
+
+        smallBtn.addEventListener('click', () => {
+            document.documentElement.style.setProperty('--current-font-size', 'var(--font-size-small)');
+        });
+
+        mediumBtn.addEventListener('click', () => {
+            document.documentElement.style.setProperty('--current-font-size', 'var(--font-size-medium)');
+        });
+
+        largeBtn.addEventListener('click', () => {
+            document.documentElement.style.setProperty('--current-font-size', 'var(--font-size-large)');
+        });
+    </script>
+</body>
+</html>

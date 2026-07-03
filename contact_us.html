@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive OS Learning</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --font-size-small: 14px;
+            --font-size-medium: 16px;
+            --font-size-large: 18px;
+            --current-font-size: var(--font-size-medium); /* Default size */
+        }
+
+        body {
+            background-color: #f0f0f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url("background2.jpg");
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: 'Verdana', sans-serif;
+            margin: 0;
+            min-height: 100vh; /* Ensure the body takes full viewport height */
+            box-sizing: border-box;
+        }
+
+        .main-content {
+            flex: 1; /* Allow main content to grow and take available space */
+            width: 100%;
+        }
+
+        .banner {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            color: #00FF99;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .banner h1 {
+            font-size: 2.25em; /* Relative to body font size */
+            text-transform: uppercase;
+            color: #00FF99;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .digital-box {
+            display: inline-block;
+            background-color: #222;
+            padding: 10px 40px;
+            border: 3px solid #444;
+            border-radius: 10px;
+            font-size: 1.75em; /* Relative to body font size */
+            color: #00FF99;
+            text-shadow: 0px 0px 8px #00FF99; /* Glowing effect */
+        }
+
+        .nav-container {
+			background-color: rgba(255, 215, 0, 0.8); /* Golden translucent background */
+			padding: 15px 30px;
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			box-sizing: border-box;
+			border-radius: 10px; /* Slightly rounded corners */
+			box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for floating effect */
+			backdrop-filter: blur(10px); /* Blurs content behind */
+			position: sticky;
+			z-index: 1000; /* Ensures it stays above other elements */
+		}
+
+		.nav-links {
+			display: flex;
+			justify-content: center;
+		}
+
+		.nav-container a {
+			color: #2c3e50; /* Darker text color for contrast */
+			text-align: center;
+			padding: 12px 18px;
+			text-decoration: none;
+			margin: 0 10px;
+			font-size: var(--current-font-size);
+			transition: color 0.3s ease, transform 0.3s ease;
+			font-weight: bold;
+			position: relative;
+		}
+
+		/* Hover effect with underline and slight scale */
+		.nav-container a:hover {
+			color: #2980b9; /* Blue hover color */
+			transform: scale(1.1); /* Slight zoom on hover */
+		}
+
+		/* Underline effect for links on hover */
+		.nav-container a::after {
+			content: "";
+			position: absolute;
+			width: 0;
+			height: 2px;
+			bottom: 0;
+			left: 50%;
+			background-color: #2980b9; /* Matches hover color */
+			transition: width 0.3s ease, left 0.3s ease;
+		}
+
+		.nav-container a:hover::after {
+			width: 100%; /* Expands underline */
+			left: 0;
+		}
+
+        .nav-font-size-controls {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-font-size-controls button {
+            padding: 5px 10px;
+            margin: 0 2px;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+            background-color: #666;
+            border: none;
+            border-radius: 4px;
+
+        }
+
+        .nav-font-size-controls button.small {
+            background-color: #f44336;
+        }
+
+        .nav-font-size-controls button.medium {
+            background-color: #ff9800;
+        }
+
+        .nav-font-size-controls button.large {
+            background-color: #4CAF50;
+        }
+		
+
+        /* Table styling */
+        table {
+            width: 80%; /* Make the table responsive */
+            border-collapse: collapse; /* Remove space between borders */
+            margin: 20px auto; /* Center the table */
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Add shadow for depth */
+            font-size: var(--current-font-size);
+        }
+
+        th, td {
+            padding: 12px; /* Add padding for cells */
+            text-align: left; /* Align text to the left */
+            border-bottom: 1px solid #ddd; /* Add bottom border for rows */
+            font-size: var(--current-font-size);
+        }
+
+        th {
+            background-color: #DAA520; /* Header background color */
+            color: white; /* Header text color */
+            font-weight: bold; /* Make header text bold */
+            font-size: var(--current-font-size);
+        }
+
+        /* Colorized row styles */
+        tr:nth-child(even) {
+            background-color: #f2f2f2; /* Light gray for even rows */
+            font-size: var(--current-font-size);
+        }
+
+        tr:nth-child(odd) {
+            background-color: #ffffff; /* White for odd rows */
+            font-size: var(--current-font-size);
+        }
+
+        tr:hover {
+            background-color: #e0e0e0; /* Change background on hover */
+            font-size: var(--current-font-size);
+        }
+
+        td a {
+            color: #00FF99; /* Color for links */
+            text-decoration: none; /* Remove underline */
+            font-size: var(--current-font-size);
+        }
+
+        td a:hover {
+            text-decoration: underline; /* Underline on hover */
+            font-size: var(--current-font-size);
+        }
+		
+		/* Responsive table wrapper for horizontal scrolling */
+		.table-responsive {
+			width: 100%;
+			overflow-x: auto; /* Allows horizontal scroll on smaller screens */
+			}
+
+        .footer {
+            margin-top: auto; /* Push footer to the bottom */
+            background-color: #333;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-size: inherit; /* Relative to body font size */
+            width: 100%;
+        }
+
+        /* Call button styling */
+        .call-button {
+            background-color: #4CAF50; /* Green background */
+            color: white; /* White text */
+            border: none; /* No border */
+            border-radius: 4px; /* Rounded corners */
+            padding: 8px 16px; /* Padding for button */
+            cursor: pointer; /* Pointer cursor on hover */
+            text-align: center; /* Center text */
+            font-size: 1em; /* Font size */
+            transition: transform 0.3s ease, box-shadow 0.3s ease; /* Smooth transition */
+        }
+
+        .call-button:hover {
+            transform: scale(1.10); /* Slight zoom effect */
+            background-color: #45a049; /* Darker green on hover */
+        }
+		
+		
+		/* Responsive Styles */
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column; /* Stack the navigation items vertically */
+            }
+
+            .chapter-wrapper {
+                flex-direction: column; /* Stack chapter cards vertically */
+            }
+
+            .container {
+                width: 100%; /* Make chapter cards full-width on small screens */
+				padding: 0 15px; /* Add padding for mobile spacing */
+				box-sizing: border-box;
+            }
+			
+			.table {
+				width: 50%;
+				height : 500px;
+				font-size: 12px;
+			}
+			
+			.digital-box {
+            display: inline-block;
+			width: 200px;
+        }
+		.p {
+			font-size:14px;
+			width : 50%;
+			}
+		
+		@media (max-width: 480px) {
+        table {
+			width: 250px;
+            font-size: 8px; /* Further reduces font size for very small screens */
+        }
+        
+        th, td {
+            padding: 2px 2px; /* Further reduces padding */
+        }
+		
+</style>
+
+</head>
+<body>
+<header>
+        <!-- Banner Section -->
+        <div class="banner">
+            <div class="digital-box">
+                Interactive OS Learning (i-OS Learn)
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Bar Below the Banner -->
+    <nav class="nav-container">
+        <a href="index.html" onclick="showSection('home')">Home</a>
+        <a href="nota.html" onclick="showSection('notes')">Notes</a>
+        <a href="quiz.html" onclick="showSection('quiz')">Gamified Quiz</a>
+        <a href="about_us.html" onclick="showSection('about')">About Us</a>
+        <a href="contact_us.html" onclick="showSection('contact')">Contact Us</a>
+        <!-- Font Size Controls within Navigation Bar -->
+        <div class="nav-font-size-controls">
+            <button class="small">A -</button>
+            <button class="medium">A</button>
+            <button class="large">A +</button>
+        </div>
+    </nav>
+
+    <br>
+    <table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Address</th>
+            <th>Phone Number</th>
+            <th>Email</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Muhammad Afiq Syazwan</td>
+            <td>Politeknik Balik Pulau, Pinang Nirai Mukim E, 11000, Balik Pulau, Penang</td>
+            <td>
+                <button class="call-button" onclick="window.open('https://wa.me/60194769050', '_blank')"> 
+					<i class="fas fa-phone"></i> Call on WhatsApp
+				</button>
+            </td>
+            <td>
+                <button class="call-button" onclick="window.location.href='mailto:afiqsyazwan0407@gmail.com'">
+                    <i class="fas fa-envelope"></i> Email
+                </button>
+            </td>
+        </tr>
+        <tr>
+            <td>Megat Muhammad Asyraf</td>
+            <td>Politeknik Balik Pulau, Pinang Nirai Mukim E, 11000, Balik Pulau, Penang</td>
+            <td>
+                <button class="call-button" onclick="window.open('https://wa.me/601161687217', '_blank')"> 
+					<i class="fas fa-phone"></i> Call on WhatsApp
+				</button>
+            </td>
+            <td>
+                <button class="call-button" onclick="window.location.href='mailto:megatzde@gmail.com'">
+                    <i class="fas fa-envelope"></i> Email
+                </button>
+            </td>
+        </tr>
+        <tr>
+            <td>Lim Yan Kai</td>
+            <td>Politeknik Balik Pulau, Pinang Nirai Mukim E, 11000, Balik Pulau, Penang</td>
+            <td>
+                <button class="call-button" onclick="window.open('https://wa.me/601157768319', '_blank')"> 
+					<i class="fas fa-phone"></i> Call on WhatsApp
+				</button>
+            </td>
+            <td>
+                <button class="call-button" onclick="window.location.href='mailto:kryu590@gmail.com'">
+                    <i class="fas fa-envelope"></i> Email
+                </button>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+		<p style="color: #FFFFFF; ;font-size : 16px; font-size: var(--current-font-size); font-weight: bold; margin-bottom: 10px;">
+			Any feedback or suggestions?
+		</p>
+		<p style="font-size: var(--current-font-size); margin-top: 0; color: #FFFFFF;">
+			Feel free to share with us
+		</p>
+		<p style="font-size: var(--current-font-size); margin-top: 0; color: #FFFFFF;">
+			by clicking this 
+				<a href="https://forms.gle/Jf81LeLQB221SAjb9" target="_blank" style="color: #FFD700; font-weight: bold; text-decoration: none;">button</a>
+		</p>
+
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    <div class="footer">
+        <p>© 2024 Interactive OS Learning. All rights reserved.</p>
+    </div>
+
+    <script>
+        
+
+        // Adjust font size on button click
+        const smallBtn = document.querySelector('.nav-font-size-controls .small');
+        const mediumBtn = document.querySelector('.nav-font-size-controls .medium');
+        const largeBtn = document.querySelector('.nav-font-size-controls .large');
+
+        smallBtn.addEventListener('click', () => {
+            document.documentElement.style.setProperty('--current-font-size', 'var(--font-size-small)');
+        });
+
+        mediumBtn.addEventListener('click', () => {
+            document.documentElement.style.setProperty('--current-font-size', 'var(--font-size-medium)');
+        });
+
+        largeBtn.addEventListener('click', () => {
+            document.documentElement.style.setProperty('--current-font-size', 'var(--font-size-large)');
+        });
+    </script>
+
+</body>
+</html>

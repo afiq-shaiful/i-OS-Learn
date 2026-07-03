@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operating System Matching Game</title>
+    <style>
+       body {
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(to bottom, #1e3c72, #2a5298); /* Gradient background */
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.container {
+    width: 90%;
+    max-width: 800px;
+    background: rgba(255, 255, 255, 0.1); /* Semi-transparent background */
+    border-radius: 15px;
+    padding: 20px 30px;
+    box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.5); /* Soft shadow */
+    animation: fadeIn 1s ease-in-out;
+}
+
+h1 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: #ffd700; /* Golden text for headings */
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.question, .feedback {
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.2); /* Semi-transparent question background */
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.1); /* Inner glow effect */
+}
+
+.feedback.correct {
+    color: #0f0; /* Green for correct answers */
+    font-weight: bold;
+    animation: popIn 0.5s ease-in-out;
+}
+
+.feedback.wrong {
+    color: #f00; /* Red for wrong answers */
+    font-weight: bold;
+    animation: shake 0.5s ease-in-out;
+}
+
+.options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+.option {
+    background: linear-gradient(to right, #ff7e5f, #feb47b); /* Warm gradient */
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+    text-align: center;
+    flex: 1 1 45%; /* Responsive layout */
+    max-width: 200px;
+}
+
+.option:hover {
+    transform: scale(1.1); /* Slight zoom on hover */
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(to right, #ff512f, #dd2476); /* Darker gradient on hover */
+}
+
+button {
+    display: inline-block;
+    background: #00c6ff; /* Bright blue button */
+    color: #fff;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.3s, transform 0.2s;
+    margin-top: 15px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+}
+
+button:hover {
+    background: #005bea; /* Darker blue on hover */
+    transform: translateY(-3px); /* Subtle hover lift effect */
+}
+
+button:active {
+    transform: translateY(1px); /* Pressed effect */
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes popIn {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25%, 75% {
+        transform: translateX(-5px);
+    }
+    50% {
+        transform: translateX(5px);
+    }
+}
+
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Operating System Matching Game</h1>
+    <h2 id="level">Level: Easy</h2>
+    <div id="questions">
+        <!-- Questions will be dynamically loaded -->
+    </div>
+    <div class="button-group">
+        <button class="btn submit-btn" onclick="checkAnswers()">Submit</button>
+        <button class="btn next-btn" id="nextButton" onclick="advanceLevel()" style="display: none;">Next</button>
+        <button class="btn try-again-btn" id="tryAgainButton" onclick="resetLevel()" style="display: none;">Try Again</button>
+    </div>
+    <div id="result" class="result"></div>
+</div>
+
+<script>
+    let level = "Easy";
+
+    const levels = {
+        Easy: {
+            answers: { q1: "B", q2: "H" },
+            nextLevel: "Medium",
+            message: "Congratulations! You've completed the Easy level. Ready for the Medium level?"
+        },
+        Medium: {
+            answers: { q1: "C", q2: "A", q3: "D", q4: "B" },
+            nextLevel: "Hard",
+            message: "Great job! You've completed the Medium level. Ready for the Hard level?"
+        },
+        Hard: {
+            answers: { q1: "A", q2: "D", q3: "E", q4: "B", q5: "C" },
+            nextLevel: null,
+            message: "Congratulations! You've passed all levels!"
+        }
+    };
+
+    function checkAnswers() {
+        const answers = levels[level].answers;
+        let correct = 0;
+        const total = Object.keys(answers).length;
+
+        for (const [question, answer] of Object.entries(answers)) {
+            const userAnswer = document.getElementById(question)?.value;
+            if (userAnswer === answer) correct++;
+        }
+
+        const resultDiv = document.getElementById("result");
+        if (correct === total) {
+            resultDiv.textContent = levels[level].message;
+            resultDiv.className = "result correct";
+            resultDiv.style.display = "block";
+
+            if (level === "Hard") {
+                document.getElementById("nextButton").style.display = "none";
+            } else {
+                document.getElementById("nextButton").style.display = "inline-block";
+            }
+
+            document.getElementById("tryAgainButton").style.display = "none";
+        } else {
+            resultDiv.textContent = `You got ${correct} out of ${total} correct. Try again!`;
+            resultDiv.className = "result incorrect";
+            resultDiv.style.display = "block";
+
+            document.getElementById("tryAgainButton").style.display = "inline-block";
+            document.getElementById("nextButton").style.display = "none";
+        }
+    }
+
+    function advanceLevel() {
+        level = levels[level].nextLevel || "Easy";
+        document.getElementById("level").textContent = `Level: ${level}`;
+        loadQuestionsForLevel(level);
+        document.getElementById("result").style.display = "none";
+        document.getElementById("nextButton").style.display = "none";
+    }
+
+    function resetLevel() {
+        document.getElementById("result").style.display = "none";
+        document.querySelectorAll("select").forEach(select => select.value = "");
+    }
+
+    function loadQuestionsForLevel(level) {
+        const questionsDiv = document.getElementById("questions");
+        const questionSets = {
+            Easy: `
+                <div class="question">
+                    1. Manages hardware and software resources
+                    <select id="q1">
+                        <option value="">Select an answer</option>
+                        <option value="B">Kernel</option>
+                        <option value="A">Cache</option>
+                        <option value="J">Security</option>
+                        <option value="G">File System</option>
+                    </select>
+                </div>
+                <div class="question">
+                    2. Stores data temporarily
+                    <select id="q2">
+                        <option value="">Select an answer</option>
+                        <option value="H">RAM</option>
+                        <option value="D">Virtual Memory</option>
+                        <option value="E">Reboot</option>
+                        <option value="C">Task Scheduler</option>
+                    </select>
+                </div>
+            `,
+            Medium: `
+                <div class="question">
+                    1. Responsible for multitasking
+                    <select id="q1">
+                        <option value="">Select an answer</option>
+                        <option value="C">Scheduler</option>
+                        <option value="B">Kernel</option>
+                        <option value="A">File System</option>
+                        <option value="D">RAM</option>
+                    </select>
+                </div>
+                <div class="question">
+                    2. Stores frequently accessed data
+                    <select id="q2">
+                        <option value="">Select an answer</option>
+                        <option value="A">Cache</option>
+                        <option value="C">Registry</option>
+                        <option value="G">Database</option>
+                        <option value="H">File</option>
+                    </select>
+                </div>
+                <div class="question">
+                    3. Allocates memory to programs
+                    <select id="q3">
+                        <option value="">Select an answer</option>
+                        <option value="D">Memory Manager</option>
+                        <option value="F">Task Manager</option>
+                        <option value="G">Buffer</option>
+                        <option value="B">Kernel</option>
+                    </select>
+                </div>
+                <div class="question">
+                    4. Provides an interface for user interaction
+                    <select id="q4">
+                        <option value="">Select an answer</option>
+                        <option value="A">Shell</option>
+                        <option value="E">GUI</option>
+                        <option value="B">Command Line</option>
+                        <option value="C">Registry</option>
+                    </select>
+                </div>
+            `,
+            Hard: `
+                <div class="question">
+                    1. Executes system processes
+                    <select id="q1">
+                        <option value="">Select an answer</option>
+                        <option value="A">Process Manager</option>
+                        <option value="C">Thread Handler</option>
+                        <option value="F">Cache Manager</option>
+                        <option value="E">File Handler</option>
+                    </select>
+                </div>
+                <div class="question">
+                    2. Manages storage space
+                    <select id="q2">
+                        <option value="">Select an answer</option>
+                        <option value="D">Disk Manager</option>
+                        <option value="G">Memory Pool</option>
+                        <option value="B">Data Manager</option>
+                        <option value="H">Swap Space</option>
+                    </select>
+                </div>
+                <div class="question">
+                    3. Controls access to system files
+                    <select id="q3">
+                        <option value="">Select an answer</option>
+                        <option value="E">File Permissions</option>
+                        <option value="C">System Config</option>
+                        <option value="H">Access Manager</option>
+                        <option value="A">Security Handler</option>
+                    </select>
+                </div>
+                <div class="question">
+                    4. Schedules tasks for efficient CPU usage
+                    <select id="q4">
+                        <option value="">Select an answer</option>
+                        <option value="B">Task Scheduler</option>
+                        <option value="C">Process Scheduler</option>
+                        <option value="F">Load Balancer</option>
+                        <option value="G">Kernel Monitor</option>
+                    </select>
+                </div>
+                <div class="question">
+                    5. Ensures proper execution of threads
+                    <select id="q5">
+                        <option value="">Select an answer</option>
+                        <option value="C">Thread Manager</option>
+                        <option value="F">Process Executor</option>
+                        <option value="G">Kernel</option>
+                        <option value="H">Task Coordinator</option>
+                    </select>
+                </div>
+            `
+        };
+
+        questionsDiv.innerHTML = questionSets[level] || "No questions available!";
+    }
+
+    // Load initial level
+    loadQuestionsForLevel(level);
+</script>
+
+</body>
+</html>

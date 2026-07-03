@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive OS Learning</title>
+    <style>
+        :root {
+            --font-size-small: 14px;
+            --font-size-medium: 16px;
+            --font-size-large: 18px;
+            --current-font-size: var(--font-size-medium); /* Default size */
+        }
+
+        body {
+            background-color: #f0f0f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url("background2.jpg"); /* Check if this image exists in the same directory */
+            font-family: 'Verdana', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Banner container */
+        .banner {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            color: #00FF99;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Banner title styling */
+        .banner h1 {
+            font-size: 2.25em;
+            text-transform: uppercase;
+            color: #00FF99;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        /* Digital-style box for title */
+        .digital-box {
+            display: inline-block;
+            background-color: #222;
+            padding: 10px 40px;
+            border: 3px solid #444;
+            border-radius: 10px;
+            font-size: 1.75em;
+            color: #00FF99;
+            text-shadow: 0px 0px 8px #00FF99;
+        }
+
+        .nav-container {
+			background-color: rgba(255, 215, 0, 0.8); /* Golden translucent background */
+			padding: 15px 30px;
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			box-sizing: border-box;
+			border-radius: 10px; /* Slightly rounded corners */
+			box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for floating effect */
+			backdrop-filter: blur(10px); /* Blurs content behind */
+			position: sticky;
+			z-index: 1000; /* Ensures it stays above other elements */
+		}
+
+		.nav-links {
+			display: flex;
+			justify-content: center;
+		}
+
+		.nav-container a {
+			color: #2c3e50; /* Darker text color for contrast */
+			text-align: center;
+			padding: 12px 18px;
+			text-decoration: none;
+			margin: 0 10px;
+			font-size: var(--current-font-size);
+			transition: color 0.3s ease, transform 0.3s ease;
+			font-weight: bold;
+			position: relative;
+		}
+
+		/* Hover effect with underline and slight scale */
+		.nav-container a:hover {
+			color: #2980b9; /* Blue hover color */
+			transform: scale(1.1); /* Slight zoom on hover */
+		}
+
+		/* Underline effect for links on hover */
+		.nav-container a::after {
+			content: "";
+			position: absolute;
+			width: 0;
+			height: 2px;
+			bottom: 0;
+			left: 50%;
+			background-color: #2980b9; /* Matches hover color */
+			transition: width 0.3s ease, left 0.3s ease;
+		}
+
+		.nav-container a:hover::after {
+			width: 100%; /* Expands underline */
+			left: 0;
+		}
+
+        /* Font Size Controls within Navigation Bar */
+        .nav-font-size-controls {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-font-size-controls button {
+            padding: 5px 10px;
+            margin: 0 2px;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+            background-color: #666;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .nav-font-size-controls button.small {
+            background-color: #f44336;
+        }
+
+        .nav-font-size-controls button.medium {
+            background-color: #ff9800;
+        }
+
+        .nav-font-size-controls button.large {
+            background-color: #4CAF50;
+        }
+
+        /* Center container */
+        .center-container {
+            width: 80%;
+            max-width: 1200px;
+            background-color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0. 1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-size: inherit; /* Inherit from body */
+            flex-grow: 1; /* Add this to make the center container take up the remaining space */
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: #ffffff;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            font-size: inherit; /* Inherit from body */
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding-left: 0;
+            width: 100%;
+        }
+
+        .sidebar-menu li {
+            margin: 15px 0;
+            padding: 12px 20px;
+            background-color: #2980b9;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: inherit; /* Inherit from body */
+        }
+
+        .sidebar-menu li:hover {
+            background-color: #85c1e9;
+            color: black;
+        }
+
+        .sidebar-menu li a {
+            text-decoration: none;
+            color: inherit;
+            font-weight: 500;
+        }
+
+        /* Dropdown content is collapsed by default */
+        .dropdown-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+            opacity: 0;
+            padding-left: 20px;
+        }
+
+        /* For the list inside the dropdown */
+        .dropdown-content ul {
+            list-style: disc;
+            padding-left: 20px;
+        }
+
+        /* Arrow indicator for dropdown */
+        .dropdown-toggle::after {
+            content: "▾";
+            float: right;
+            transition: transform 0.3s ease;
+        }
+
+        /* Rotate arrow when active */
+        .active .dropdown-toggle::after {
+            transform: rotate(-180deg);
+        }
+
+        /* When active, expand the dropdown with animation */
+        .active .dropdown-content {
+            max-height: 100%;
+            opacity: 1;
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+        }
+
+        /* Add animation for nested dropdowns */
+        .nested-dropdown {
+            padding-left: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border-radius: 8px;
+            background-color: #ffffff;
+        }
+        th, td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #004080;
+            color: white;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        td {
+            font-size: 1em;
+            line-height: 1.6;
+            color: #333;
+        }
+        tr:nth-child(even) td {
+            background-color: #f2f6fc;
+        }
+        tr:hover td {
+            background-color: #e1ecf7;
+        }
+
+        /* Footer styling */
+        .footer {
+            width: 100%;
+            background-color: #333;
+            color: white;
+            text-align: center;
+            font-size: inherit; /* Inherit from body */
+            box-sizing: border-box;
+            margin-top: auto; /* Add this to make the footer stick to the bottom */
+        }
+		
+		/* Responsive Styles */
+        @media (max-width: 768px) {
+        .nav-container {
+			flex-direction: column;
+			width: 100%;
+            }
+			
+		.nav-links {
+			flex-direction: column;
+			}
+			
+		.digital-box {
+            display: inline-block;
+			width: 200px;
+        }
+		
+		.dropdown-content {
+			overflow-x:auto;
+			flex-direction:column;
+		}
+		
+		.dropdown-content img{
+			flex-direction:column;
+			align-items:center;
+			margin-bottom:10px;
+			}
+    </style>
+</head>
+<body>
+
+    <!-- Banner Section -->
+    <div class="banner">
+        <div class="digital-box">
+            Interactive OS Learning (i-OS Learn)
+        </div>
+    </div>
+
+    <!-- Navigation Bar Below the Banner -->
+    <div class="nav-container">
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="nota.html">Notes</a>
+            <a href="quiz.html">Gamified Quiz</a>
+            <a href="about_us.html">About Us</a>
+            <a href="contact_us.html">Contact Us</a>
+        </div>
+        <!-- Font Size Controls within Navigation Bar -->
+        <div class="nav-font-size-controls">
+            <button class="small">A -</button>
+            <button class="medium">A</button>
+            <button class="large">A +</button>
+        </div>
+    </div>
+
+    <!--Subtopic 5.1.1 Describe three primary operating systems in most mobile devices today: Microsoft Windows Phone, Apple iOS , Android-->
+    <div class="center-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">5.1.1 Describe three primary operating systems in most mobile devices today: Microsoft Windows Phone, Apple iOS , Android</a>
+                    <div class="dropdown-content">
+                        <p>1. Android</p>
+                        <ul>
+                            <li>Open Source</li>
+                            <li>Google</li>
+                            <li>Multi Tasking</li>
+                            <li>Multi Touch Interface</li>
+                        </ul>
+
+                        <p>2. Apple iOS</p>
+                        <ul>
+                            <li>Closed Source</li>
+                            <li>Apple</li>
+                            <li>No Multi Tasking</li>
+                            <li>Multi Touch Interface</li>
+                        </ul>
+
+                        <p>3. Windows Phone</p>
+                        <ul>
+                            <li>Closed Interface</li>
+                            <li>Microsoft</li>
+                            <li>Restricted Multi Tasking</li>
+                            <li>Multi Touch Interface</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+<!--Subtopic 5.1.2 Differentiate between Microsoft Windows Phone, Apple iOS and Android mobile operating systems-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">5.1.2 Differentiate between Microsoft Windows Phone, Apple iOS and Android mobile operating systems</a>
+                    <div class="dropdown-content">
+                        <br>
+                    <table>
+                        <tr>
+                            <th>Android</th>
+                            <th>iOS</th>
+                            <th>Windows Phone</th>
+                        </tr>
+                        <tr>
+                            <td>Developed by Google Inc</td>
+                            <td>Developed by Apple Inc</td>
+                            <td>Developed by Microsoft</td>
+                        </tr>
+                        <tr>
+                            <td>Based on Linux Kernel</td>
+                            <td>Based on Unix Kernel</td>
+                            <td>Windows CE kernel</td>
+                        </tr>
+                        <tr>
+                            <td>Latest version: Android 15</td>
+                            <td>Latest version: iOS 18</td>
+                            <td>Latest version : Windows 10 Mobile</td>
+                        </tr>
+                        <tr>
+                            <td>Open Source</td>
+                            <td>Closed Source</td>
+                            <td>Closed Interface</td>
+                        </tr>
+                        <tr>
+                            <td>Google Assistant</td>
+                            <td>Apple Siri</td>
+                            <td>Cortana(now called as Copilot)</td>
+                        </tr>
+                        <tr>
+                            <td>Chrome</td>
+                            <td>Safari</td>
+                            <td>Internet Explorer(now called as Microsoft Edge)</td>
+                        </tr>
+                    </table>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 5.1.3 Identify methods for installing application and content sources on mobile devices: Pull, Push-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">5.1.3 Identify methods for installing application and content sources on mobile devices: Pull, Push</a>
+                    <div class="dropdown-content">
+                    <table>
+                            <tr>
+                                <th>Push</th>
+                                <th>Pull</th>
+                            </tr>
+                            <tr>
+                                <td>User runs the contents source ( e.g : Google Play Apple Store) application from a mobile device, apps and content that are download are pulled from a server to the device</td>
+                                <td>The content is pushed to the mobile device from the server for installing to the storage</td>
+                            </tr>
+                        </table>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 5.2.1 Identify Home Screen Items-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">5.2.1 Identify Home Screen Items</a>
+                    <div class="dropdown-content">
+                    <table>
+                            <tr>
+                                <th>Android</th>
+                                <th>iOS</th>
+                            </tr>
+                            <tr>
+                                <td><p align="center"> <img src="chapter5notes\android.jpg" alt="Android" width="250" height="500"> </p></td>
+                                <td><p align="center"> <img src="chapter5notes\ios.jpg" alt="iOS" width="250" height="450"> </p></td></td>
+                            </tr>
+                        </table>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 5.2.2 Managing Apps, Widgets, and Folders: Place apps and widgets on the home screen, Move apps and widgets between different home screens, Create folders to which apps will be added and removed, Uninstall apps from the Android device-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">5.2.2 Managing Apps, Widgets, and Folders: Place apps and widgets on the home screen, Move apps and widgets between different home screens, Create folders to which apps will be added and removed, Uninstall apps from the Android device</a>
+                    <div class="dropdown-content">
+                        <p>1. Move Apps Between Diff Home Screen in Android</p>
+                        <ul>
+                            <li>Step 1: To move an app to the home screen, tap and hold the desired app</li>
+                            <li>Step 2: Drag app to the desired location</li>
+                        </ul>
+
+                        <p>2. Creating Folder in Android</p>
+                        <ul>
+                            <li>Step 1 : Touch and hold an app</li>
+                            <li>Step 2 : Drag the app on top of another app</li>
+                            <li>Step 3 : To add more apps to the folder, drag each app on top of the folder</li>
+                            <li>Step 4 : To rename the folder, tap its name</li>
+                        </ul>
+
+                        <p>3.Place Apps on Home Screen in Android</p>
+                        <ul>
+                            <li>Step 1 : Open All Apps either via the Edge swipe or press and hold an empty spot on any panel</li>
+                            <li>Step 2 : Find your app</li>
+                            <li>Step 3 : Tap and hold the app icon</li>
+                            <li>Step 4 : A miniature version of your panels (including your home screen) shows</li>
+                            <li>Step 5 Drag the icon to the desired panel and desired location on the panel</li>
+                            <li>Step 6 : Release your finger from the icon to place the app at that spot</li>
+                            <li>Step 7 : You can find your app now on the desired panel</li>
+                        </ul>
+
+                        <p>4.Uninstalling Application in Android Platform</p>
+                        <ul>
+                            <li>Step 1: Open the Setting app. You can delete any app that you have downloaded using the  Settings app on your device. Open the Settings app from your app drawer</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 5.3.1 Managing Apps and Folders: Place apps on the home screen, Move apps between different home screens, Create folders to which apps will be added and removed,  Uninstall apps from the iOS device-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">5.3.1 Managing Apps and Folders: Place apps on the home screen, Move apps between different home screens, Create folders to which apps will be added and removed,  Uninstall apps from the iOS device</a>
+                    <div class="dropdown-content">
+                        <p>1. Move Apps Between Diff Home Screen in iOS</p>
+                        <ul>
+                            <li>Step 1 :  Touch and hold your finger on the app icon until you enter   edit mode (the icons begin to jiggle).If you want to drag multiple apps, use a second finger to tap each additional icon and add it to your stack</li>
+                            <li>Step 2 :  Use a second finger to swipe to the home screen you want to  move your apps over to.</li>
+                            <li>Step 3 :  Let go of the app icon(s) to drop them into place</li>
+                            <li>Step 4 :  Click the Home button to exit edit mode. On iPhone X, tap Done in the upper right corner of the screen</li>
+                        </ul>
+
+                        <p>2. Creating Folder in iOS</p>
+                        <ul>
+                            <li>Step 1 : Touch and hold your finger on the application icon until you Enter edit mode ( the icon begin to jiggle</li>
+                            <li>Step 2 : Drag the app icon you want to put into a folder on top of Another app icon you want in the same folder</li>
+                            <li>Step 3 : Let go of the app icon to drop it into place</li>
+                            <li>Step 4 : Tap on the folder name to change it, if you don’t like the       suggestion iOS come up with</li>
+                            <li>Step 5 : Click the Home button to exit edit mode</li>
+                            <li>Step 6 : Click the Home button again – or type outside the folder to   return to the Home screen</li>
+                        </ul>
+
+                        <p>3.Place Apps on Home Screen in iOS</p>
+                        <ul>
+                            <li>Step 1 : Swipe right over the Home screen or Lock screen</li>
+                            <li>Step 2 : Scroll to the bottom and tap Edit</li>
+                            <li>Step 3  : To add a widget, tap. To remove a widget, tap . To reorder your  widgets, touch and hold next to the apps and drag them in the order that you want</li>
+                            <li>Step 4  : To finish, tap Done</li>
+                        </ul>
+
+                        <p>4.Uninstalling Application in iOS Platform</p>
+                        <ul>
+                            <li>Step 1: Touch and hold your finger on the app icon until you enter edit    mode (the icon begin to jiggle)</li>
+                            <li>Step 2: Tap the Delete button (looks like an -) at the top left icon</li>
+                            <li>Step 3: Tap Delete to confirm removal</li>
+                            <li>Step 4: Click the Home button to exit edit mode</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+        </div>
+    </div>
+	<br>
+
+
+    <!-- Footer Section -->
+    <div class="footer">
+        <p>© 2024 Interactive OS Learning. All rights reserved.</p>
+    </div>
+
+    <script>
+
+        // JavaScript for expanding/collapsing the dropdowns
+        document.querySelectorAll('.dropdown').forEach(function(dropdown) {
+            dropdown.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdown.classList.toggle('active');
+            });
+        });
+
+        // JavaScript for changing font size
+        const root = document.documentElement;
+
+        document.querySelector('.nav-font-size-controls .small').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-small)'); // Small
+        });
+
+        document.querySelector('.nav-font-size-controls .medium').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-medium)'); // Medium
+        });
+
+        document.querySelector('.nav-font-size-controls .large').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-large)'); // Large
+        });
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive OS Learning</title>
+    <style>
+        :root {
+            --font-size-small: 14px;
+            --font-size-medium: 16px;
+            --font-size-large: 18px;
+            --current-font-size: var(--font-size-medium); /* Default size */
+        }
+
+        body {
+            background-color: #f0f0f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url("background2.jpg");
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: 'Verdana', sans-serif;
+            margin: 0;
+            min-height: 100vh; /* Ensure the body takes full viewport height */
+            box-sizing: border-box;
+        }
+
+        .main-content {
+            flex: 1; /* Allow main content to grow and take available space */
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .banner {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            color: #00FF99;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .banner h1 {
+            font-size: 2.25em; /* Relative to body font size */
+            text-transform: uppercase;
+            color: #00FF99;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .digital-box {
+            display: inline-block;
+            background-color: #222;
+            padding: 10px 40px;
+            border: 3px solid #444;
+            border-radius: 10px;
+            font-size: 1.75em; /* Relative to body font size */
+            color: #00FF99;
+            text-shadow: 0px 0px 8px #00FF99; /* Glowing effect */
+        }
+
+        .nav-container {
+			background-color: rgba(255, 215, 0, 0.8); /* Golden translucent background */
+			padding: 15px 30px;
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			box-sizing: border-box;
+			border-radius: 10px; /* Slightly rounded corners */
+			box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for floating effect */
+			backdrop-filter: blur(10px); /* Blurs content behind */
+			position: sticky;
+			z-index: 1000; /* Ensures it stays above other elements */
+		}
+
+		.nav-links {
+			display: flex;
+			justify-content: center;
+		}
+
+		.nav-container a {
+			color: #2c3e50; /* Darker text color for contrast */
+			text-align: center;
+			padding: 12px 18px;
+			text-decoration: none;
+			margin: 0 10px;
+			font-size: var(--current-font-size);
+			transition: color 0.3s ease, transform 0.3s ease;
+			font-weight: bold;
+			position: relative;
+		}
+
+		/* Hover effect with underline and slight scale */
+		.nav-container a:hover {
+			color: #2980b9; /* Blue hover color */
+			transform: scale(1.1); /* Slight zoom on hover */
+		}
+
+		/* Underline effect for links on hover */
+		.nav-container a::after {
+			content: "";
+			position: absolute;
+			width: 0;
+			height: 2px;
+			bottom: 0;
+			left: 50%;
+			background-color: #2980b9; /* Matches hover color */
+			transition: width 0.3s ease, left 0.3s ease;
+		}
+
+		.nav-container a:hover::after {
+			width: 100%; /* Expands underline */
+			left: 0;
+		}
+
+        .nav-font-size-controls {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-font-size-controls button {
+            padding: 5px 10px;
+            margin: 0 2px;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+            background-color: #666;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .nav-font-size-controls button.small {
+            background-color: #f44336;
+        }
+
+        .nav-font-size-controls button.medium {
+            background-color: #ff9800;
+        }
+
+        .nav-font-size-controls button.large {
+            background-color: #4CAF50;
+        }
+
+       /* Center container */
+        .center-container {
+            width: 80%;
+            max-width: 1200px;
+            background-color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-size: inherit; /* Inherit from body */
+            flex-grow: 1; /* Add this to make the center container take up the remaining space */
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        /* Footer styling */
+        .footer {
+            margin-top: 40px;
+            background-color: #333;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-size: inherit; /* Relative to body font size */
+            width: 100%;
+        }
+
+        /* Flip card container */
+        .flip-card {
+            background-color: transparent;
+            width: 300px;
+            height: 300px;
+            perspective: 1000px; /* Creates 3D effect */
+            margin: 20px auto;
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }	
+		
+		.flip-card-image {
+			width: 160px; /* Adjust width as needed */
+			height: 180px; /* Adjust height as needed */
+			object-fit: cover; /* Ensures the image scales nicely */
+			margin-bottom: 10px; /* Adds space below the image */
+		}
+
+        /* Flip card inner container */
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        /* Flip card on hover */
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        /* Front and back sides of the flip card */
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: var(--current-font-size); /* Apply font size to body */
+			flex-direction: column; /* Stack items vertically */
+        }
+
+        /* Front side styling */
+        .flip-card-front {
+            background-color: #1B263B;
+        }
+
+        /* Back side styling */
+        .flip-card-back {
+            background-color: #F50057;
+            transform: rotateY(180deg);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column; /* Stack the navigation items vertically */
+            }
+
+            .main-content {
+                flex-direction: column; /* Stack filp cards vertically */
+            }
+
+            .container {
+                width: 100%; /* Make chapter cards full-width on small screens */
+            }
+			
+		.digital-box {
+            display: inline-block;
+			width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <!-- Banner Section -->
+        <div class="banner">
+            <div class="digital-box">
+                Interactive OS Learning (i-OS Learn)
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Bar Below the Banner -->
+    <nav class="nav-container">
+        <a href="index.html" onclick="showSection('home')">Home</a>
+        <a href="nota.html" onclick="showSection('notes')">Notes</a>
+        <a href="quiz.html" onclick="showSection('quiz')">Gamified Quiz</a>
+        <a href="about_us.html" onclick="showSection('about')">About Us</a>
+        <a href="contact_us.html" onclick="showSection('contact')">Contact Us</a>
+        <!-- Font Size Controls within Navigation Bar -->
+        <div class="nav-font-size-controls">
+            <button class="small">A -</button>
+            <button class="medium">A</button>
+            <button class="large">A +</button>
+        </div>
+    </nav>
+
+    <!-- Main Content Section with Flip Card -->
+    <main class="main-content">
+		<div class="flip-card";>
+            <div class="flip-card-inner">
+                <div class="flip-card-front">
+                    <p>Ts. Norfida Erwani binti Mohd Shafie</p>
+					<img src="about_us_img/NorfidaErwani.png" alt="Norfida Erwani" class="flip-card-image">
+                </div>
+                <div class="flip-card-back">
+                    <p>Play role as supervisor and responsible in supervise student in developing a website.</p>
+                </div>
+            </div>
+        </div>
+		
+        <div class="flip-card">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">
+                    <p>Muhammad Afiq Syazwan bin Shaiful Bahri</p>
+					<img src="about_us_img/afiq1.jpg" alt="Afiq" class="flip-card-image">
+                </div>
+                <div class="flip-card-back">
+                    <p>Play role as designer for this website. Do some mockup in this website, and keep updating the design so it will be good for other people to see.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flip-card">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">
+                    <p>Megat Muhammad Asyraf bin Megat Ramli</p>
+					<img src="about_us_img/megat.jpg" alt="Megat" class="flip-card-image">
+                </div>
+                <div class="flip-card-back">
+                    <p>Play role as game creater for this website. Proffesional in making games, make it suitable for creating games for this website.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flip-card">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">
+                    <p>Lim Yan Kai</p>
+					<img src="about_us_img/lim.jpg" alt="Lim" class="flip-card-image">
+                </div>
+                <div class="flip-card-back">
+                    <p>Play role as game creator too for this website. Do his own game, and in the same time improvise the game that has been created.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <p>© 2024 Interactive OS Learning. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Function to highlight keywords in the content
+        function highlightKeyword(keyword) {
+            const content = document.body.innerHTML;
+            const regex = new RegExp(`(${keyword})`, 'gi');
+            const highlightedContent = content.replace(regex, '<span style="background-color: yellow;">$1</span>');
+            document.body.innerHTML = highlightedContent;
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const highlightKeywordParam = urlParams.get('highlight');
+        if (highlightKeywordParam) {
+            highlightKeyword(highlightKeywordParam);
+        }
+
+        // Adjust font size on button click
+        document.querySelector('.nav-font-size-controls .small').addEventListener('click', () => {
+            document.documentElement.style.setProperty('--current-font-size', 'var(--font-size-small)');
+        });
+        document.querySelector('.nav-font-size-controls .medium').addEventListener('click', () => {
+            document.documentElement.style.setProperty('--current-font-size', 'var(--font-size-medium)');
+        });
+        document.querySelector('.nav-font-size-controls .large').addEventListener('click', () => {
+            document.documentElement.style.setProperty('--current-font-size', 'var(--font-size-large)');
+        });
+    </script>
+</body>
+</html>

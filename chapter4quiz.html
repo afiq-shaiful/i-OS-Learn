@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Game</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: rgb(2,0,36);
+			background: linear-gradient(90deg, rgba(2,0,36,1) 0%, rgba(9,9,121,1) 35%, rgba(0,212,255,1) 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            color: #fff;
+        }
+		
+		.btn-back {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .btn-back:hover {
+            background-color: #c0392b;
+        }
+
+        .quiz-container {
+            background: rgb(34,193,195);
+			background: linear-gradient(0deg, rgba(34,193,195,1) 0%, rgba(253,187,45,1) 100%);
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            width: 400px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 600px;
+            position: relative;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: linear-gradient(to right top, #051937, #004d7a, #008793, #00bf72, #a8eb12);;
+        }
+
+        .question {
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            padding: 15px;
+            margin: 10px 0;
+            background-color: #34495e;
+            border: 1px solid #2c3e50;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .option:hover {
+            background-color: #1abc9c;
+            transform: scale(1.05);
+        }
+
+        .selected {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .correct {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .incorrect {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-next {
+            padding: 12px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-next:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-next:disabled {
+            background-color: #7f8c8d;
+            cursor: not-allowed;
+        }
+
+        .status-container {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            margin-top: 15px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+        }
+
+        .icon {
+            margin-right: 10px;
+        }
+
+        .health {
+            color: #e74c3c;
+        }
+
+        .timer {
+            color: #000000;
+        }
+
+        /* Circle Progress Bar Styling */
+        .progress-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .circle {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(#4CAF50 0% 0%, #f1f1f1 0% 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 25px rgba(0, 255, 127, 0.6), 0 0 35px rgba(0, 255, 127, 0.6);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .circle:hover {
+            box-shadow: 0 0 35px rgba(0, 255, 127, 0.8), 0 0 45px rgba(0, 255, 127, 0.8);
+        }
+
+        .circle span {
+            font-size: 32px;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .correct-count {
+            font-size: 20px;
+            color: #f1f1f1;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+		
+		@keyframes fillProgress {
+    0% {
+        background: conic-gradient(#4CAF50 0%, #f1f1f1 0%);
+        box-shadow: 0 0 25px rgba(0, 255, 127, 0.6), 0 0 35px rgba(0, 255, 127, 0.6);
+        transform: scale(1);
+    }
+    80% {
+        box-shadow: 0 0 35px rgba(0, 255, 127, 0.8), 0 0 45px rgba(0, 255, 127, 0.8);
+        transform: scale(1.1); /* Slight zoom */
+    }
+    100% {
+        box-shadow: 0 0 25px rgba(0, 255, 127, 0.6), 0 0 35px rgba(0, 255, 127, 0.6);
+        transform: scale(1); /* Return to original size */
+    }
+}
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+<button class="btn-back" onclick="goBack()">Back</button>
+    <h2>Test Your Chapter 4 Knowledge</h2>
+    <div id="question-container">
+        <div class="question" id="question"></div>
+        <div class="options">
+            <div class="option" onclick="checkAnswer(this)"></div>
+            <div class="option" onclick="checkAnswer(this)"></div>
+            <div class="option" onclick="checkAnswer(this)"></div>
+            <div class="option" onclick="checkAnswer(this)"></div>
+        </div>
+        <button class="btn-next" id="next-btn" onclick="nextQuestion()" disabled>Next</button>
+        
+        <div class="status-container">
+            <div class="status health" id="health">
+                <i class="fas fa-heart icon"></i><span id="health-count">Health: 3</span>
+            </div>
+            <div class="status timer" id="timer">
+                <i class="fas fa-clock icon"></i><span id="time-left">Time Left: 15</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="progress-container" id="progress-container" style="display: none;">
+        <div class="circle" id="circle">
+            <span id="progress-text">0%</span>
+        </div>
+        <div class="correct-count" id="correct-count">Correct: 0/5</div>
+    </div>
+</div>
+
+<audio id="correct-sound" src="correct.mp3" preload="auto"></audio>
+<audio id="incorrect-sound" src="incorrect.mp3" preload="auto"></audio>
+
+<script>
+
+	function goBack() {
+        window.history.back();
+    }
+    const questions = [
+        {
+            question: "Below is the Windows 10 editions EXCEPT...",
+            options: ["Organizational editions", "Baseline editions", "Private edition", "Device-specific editions"],
+            correctAnswer: "Private edition"
+        },
+        {
+            question: "In Windows 10X, generally they are used for",
+            options: ["Dual-screen devices such as the Surface Neo and other potential form factors", "For low-end devices in the education market", "Designed for high-end hardware for intensive computing tasks", "Use for educational purpose, usually for school PC"],
+            correctAnswer: "Dual-screen devices such as the Surface Neo and other potential form factors"
+        },
+        {
+            question: "Below is the minimum requirement for Windows 10 Installation, EXCEPT...",
+            options: ["1 GB RAM for 32 bit", "Direct X8 or later", "Processor 1GHZ", "Hard Disk Space 16 GB for 32 bit"],
+            correctAnswer: "Direct X8 or later"
+        },
+		{
+            question: "Windows 10 32 bit has this characteristic, such as : ",
+            options: ["Have additional security features", "Wider data paths", "Can run either 64-bit or 32-bit version", "Known as X86 version of Windows"],
+            correctAnswer: "Known as X86 version of Windows"
+        },
+		{
+            question: "Windows 10 already pre-installed with this anti-virus software, which is :",
+            options: ["AVG Antivirus", "Windows Defender", "McAfee", "Avast"],
+            correctAnswer: "Windows Defender"
+        }
+    ];
+
+    let currentQuestion = 0;
+    let health = 3;
+    let correctAnswers = 0;
+    let timer = 15;
+    let answerSelected = false;
+    let timerInterval;
+    const btnNext = document.getElementById('next-btn');
+    const questionContainer = document.getElementById('question-container');
+    const timerElement = document.getElementById('timer');
+    const healthElement = document.getElementById('health-count');
+    const timeLeftElement = document.getElementById('time-left');
+    const progressContainer = document.getElementById('progress-container');
+    const circle = document.getElementById('circle');
+    const progressText = document.getElementById('progress-text');
+    const correctCountElement = document.getElementById('correct-count');
+    const correctSound = document.getElementById('correct-sound');
+    const incorrectSound = document.getElementById('incorrect-sound');
+
+    function loadQuestion() {
+        const questionObj = questions[currentQuestion];
+        const questionElement = document.getElementById('question');
+        const options = document.querySelectorAll('.option');
+        
+        questionElement.textContent = questionObj.question;
+
+        // Shuffle options and place correct answer randomly
+        const shuffledOptions = [...questionObj.options];
+        for (let i = shuffledOptions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+        }
+
+        options.forEach((option, index) => {
+            option.textContent = shuffledOptions[index];
+            option.classList.remove('correct', 'incorrect', 'selected');
+            option.setAttribute('data-answer', shuffledOptions[index] === questionObj.correctAnswer);
+            option.disabled = false;
+        });
+
+        answerSelected = false;
+        btnNext.disabled = true;
+        startTimer();
+    }
+
+    function startTimer() {
+        timer = 15;
+        timeLeftElement.textContent = `Time Left: ${timer}`;
+        timerInterval = setInterval(() => {
+            timer--;
+            timeLeftElement.textContent = `Time Left: ${timer}`;
+            if (timer === 0) {
+                clearInterval(timerInterval);
+                health--;
+                healthElement.textContent = `Health: ${health}`;
+                if (health === 0) endQuiz();
+                else nextQuestion();
+            }
+        }, 1000);
+    }
+
+    function checkAnswer(option) {
+        if (answerSelected) return; // Prevent multiple selections
+        answerSelected = true; // Set answerSelected to true on first click
+        clearInterval(timerInterval);
+        
+        const correct = option.getAttribute('data-answer') === "true";
+        
+        if (correct) {
+            option.classList.add('correct');
+            correctAnswers++;
+            correctSound.play();
+        } else {
+            option.classList.add('incorrect');
+            health--;
+            healthElement.textContent = `Health: ${health}`;
+            incorrectSound.play();
+        }
+        
+        if (health === 0) endQuiz();
+        
+        document.querySelectorAll('.option').forEach(op => op.disabled = true);
+        btnNext.disabled = false;
+    }
+
+    function nextQuestion() {
+        if (currentQuestion < questions.length - 1) {
+            currentQuestion++;
+            loadQuestion();
+        } else {
+            endQuiz();
+        }
+    }
+
+    function endQuiz() {
+    clearInterval(timerInterval);
+    questionContainer.style.display = "none";
+    progressContainer.style.display = "flex";
+    
+    const progressPercent = Math.floor((correctAnswers / questions.length) * 100);
+
+    // Trigger animation for progress fill
+    circle.style.animation = `fillProgress 1.8s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards`;
+
+    // Update the background fill gradually to the correct percentage
+    setTimeout(() => {
+        circle.style.background = `conic-gradient(#4CAF50 ${progressPercent}%, #f1f1f1 ${progressPercent}% 100%)`;
+    }, 300);  // Slight delay to allow animation to start before filling
+
+    // Update progress text
+    progressText.textContent = `${progressPercent}%`;
+    correctCountElement.textContent = `Correct: ${correctAnswers}/${questions.length}`;
+}
+
+    loadQuestion();
+</script>
+
+</body>
+</html>

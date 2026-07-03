@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive OS Learning</title>
+    <style>
+        :root {
+            --font-size-small: 14px;
+            --font-size-medium: 16px;
+            --font-size-large: 18px;
+            --current-font-size: var(--font-size-medium); /* Default size */
+        }
+
+        body {
+            background-color: #f0f0f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url("background2.jpg");
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: 'Verdana', sans-serif;
+            margin: 0;
+            min-height: 100vh; /* Ensure the body takes full viewport height */
+            box-sizing: border-box;
+        }
+
+        .main-content {
+            flex: 1; /* Allow main content to grow and take available space */
+            width: 100%;
+        }
+
+        .banner {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            color: #00FF99;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .banner h1 {
+            font-size: 2.25em; /* Relative to body font size */
+            text-transform: uppercase;
+            color: #00FF99;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .digital-box {
+            display: inline-block;
+            background-color: #222;
+            padding: 10px 40px;
+            border: 3px solid #444;
+            border-radius: 10px;
+            font-size: 1.75em; /* Relative to body font size */
+            color: #00FF99;
+            text-shadow: 0px 0px 8px #00FF99; /* Glowing effect */
+        }
+
+        .nav-container {
+			background-color: rgba(255, 215, 0, 0.8); /* Golden translucent background */
+			padding: 15px 30px;
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			box-sizing: border-box;
+			border-radius: 10px; /* Slightly rounded corners */
+			box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for floating effect */
+			backdrop-filter: blur(10px); /* Blurs content behind */
+			position: sticky;
+			z-index: 1000; /* Ensures it stays above other elements */
+		}
+
+		.nav-links {
+			display: flex;
+			justify-content: center;
+		}
+
+		.nav-container a {
+			color: #2c3e50; /* Darker text color for contrast */
+			text-align: center;
+			padding: 12px 18px;
+			text-decoration: none;
+			margin: 0 10px;
+			font-size: var(--current-font-size);
+			transition: color 0.3s ease, transform 0.3s ease;
+			font-weight: bold;
+			position: relative;
+		}
+
+		/* Hover effect with underline and slight scale */
+		.nav-container a:hover {
+			color: #2980b9; /* Blue hover color */
+			transform: scale(1.1); /* Slight zoom on hover */
+		}
+
+		/* Underline effect for links on hover */
+		.nav-container a::after {
+			content: "";
+			position: absolute;
+			width: 0;
+			height: 2px;
+			bottom: 0;
+			left: 50%;
+			background-color: #2980b9; /* Matches hover color */
+			transition: width 0.3s ease, left 0.3s ease;
+		}
+
+		.nav-container a:hover::after {
+			width: 100%; /* Expands underline */
+			left: 0;
+		}
+
+        .nav-font-size-controls {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-font-size-controls button {
+            padding: 5px 10px;
+            margin: 0 2px;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+            background-color: #666;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .nav-font-size-controls button.small {
+            background-color: #f44336;
+        }
+
+        .nav-font-size-controls button.medium {
+            background-color: #ff9800;
+        }
+
+        .nav-font-size-controls button.large {
+            background-color: #4CAF50;
+        }
+
+       /* Center container */
+        .center-container {
+            width: 80%;
+            max-width: 1200px;
+            background-color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0. 1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-size: inherit; /* Inherit from body */
+            flex-grow: 1; /* Add this to make the center container take up the remaining space */
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        /* Footer styling */
+        .footer {
+            width: 100%;
+            background-color: #333;
+            color: white;
+            text-align: center;
+            font-size: inherit; /* Inherit from body */
+            box-sizing: border-box;
+            margin-top: auto; /* Add this to make the footer stick to the bottom */
+        }
+
+
+        /* Section styles */
+        .section {
+            display: none;
+            padding: 20px;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Home section styles */
+        .home-section {
+            text-align: center;
+            font-size: var(--current-font-size); /* Apply font size to body */
+
+        }
+
+        .home-section h2 {
+            font-size: 1.75em;
+            color: #F8F8FF;
+            line-height: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        /* Swiping line animation */
+        .line {
+            opacity: 0; /* Start hidden */
+            transform: translateY(20px); /* Move down initially */
+            animation: swipeIn 0.5s forwards; /* Apply swipe animation */
+            margin: 10px 0; /* Space between lines */
+        }
+
+/* Keyframes for swipe animation */
+        @keyframes swipeIn {
+            0% {
+                opacity: 0; /* Start as invisible */
+                transform: translateY(20px); /* Start 20px lower */
+        }
+            100% {
+            opacity: 1; /* Fully visible */
+            transform: translateY(0); /* Move to original position */
+        }
+    }
+
+        /* Delay for each line */
+        .line:nth-child(1) { animation-delay: 0.5s; }
+        .line:nth-child(2) { animation-delay: 1s; }
+        .line:nth-child(3) { animation-delay: 1.5s; }
+        .line:nth-child(4) { animation-delay: 2s; }
+
+        /* Typing effect styling */
+        .typing-effect {
+            font-size: 1.75em;
+            color: #FF1493; /* Deep pink for heading */
+            font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+            animation: typing 3s steps(30, end) forwards, blink-caret 0.75s step-end infinite;
+        }
+
+        /* Keyframes for typing */
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        /* Blinking caret */
+        @keyframes blink-caret {
+            50% { border-color: transparent; }
+        }
+
+        /* Hide the cursor after typing is complete */
+        .typing-effect.finished {
+            border-right: none; /* Remove the blinking cursor */
+            animation: none; /* Stop the blink animation */
+        }
+
+        /* Styling for "Interactive OS Learning" */
+        .highlight {
+            color: #FF69B4;
+            font-weight: bold;
+        }
+
+        /* Styling for the abbreviation "(i-OS Learn)" */
+        .abbreviation {
+            font-size: 0.8em;
+            color: #689d3c;
+            font-style: italic;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .home-section p {
+            font-size: 1em; /* Relative to body font size */
+            color: #F4A460;
+            margin: 10px 0 20px;
+
+        }
+
+        /* Description styling */
+            .description {
+            font-size: 1em; /* Adjust font size as needed */
+            color: #dceb20; /* Color for the description text */
+            margin-top: 20px; /* Space above the description */
+            line-height: 1.5; /* Improve line spacing */
+        }
+
+        .description div {
+            margin: 5px 0; /* Margin between lines */
+        }
+        .container {
+            display: flex;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            max-width: 800px;
+            width: 90%;
+        }
+
+        .image-container {
+            background-color: #ECEFF1;
+            width: 40%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        .chapter-explore {
+            padding: 30px;
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .chapter-explore h1 {
+            font-size: 1.8em;
+            color: #2D3748;
+            margin-bottom: 15px;
+        }
+
+        .chapter-explore p {
+            margin-bottom: 15px;
+            font-size: 1em;
+            color: #4A5568;
+        }
+
+        .enter-btn {
+            display: inline-block;
+            background-color: #3182CE;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .enter-btn:hover {
+            background-color: #2B6CB0;
+        }
+		
+        .contact-section {
+            text-align: center;
+        }
+
+        .introduction-card {
+            background: linear-gradient(135deg, #16a085, #2c3e50); /* Gradient background */
+            padding: 30px; /* Increased padding for a more spacious feel */
+            border-radius: 20px; /* More rounded corners */
+            box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.2); /* Deeper shadow for depth */
+            margin: 20px auto;
+            max-width: 400px;
+            text-align: center;
+            font-size: 1em; /* Relative to body font size */
+            color: #FFFFFF;
+            font-size: var(--current-font-size);
+            transition: transform 0.3s ease, box-shadow 0.3s ease; /* Smooth transition */
+        }
+
+        /* Hover effect */
+        .introduction-card:hover {
+            transform: scale(1.05); /* Slight zoom effect */
+            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.3); /* Stronger shadow on hover */
+        }
+
+        /* Featured content cards */
+        .featured-content {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #333;
+            color: #fff;
+            max-width: 1200px;
+            border-radius: 8px;
+        }
+
+        .featured-card {
+            background-color: #444;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 300px;
+            text-align: left;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        .featured-card h3 {
+            font-size: 1.25em; /* Relative to body font size */
+            color: #f0c040;
+            margin-top: 0;
+        }
+
+        .featured-card p {
+            font-size: 1em; /* Relative to body font size */
+            color: #ddd;
+        }
+
+        .featured-card a {
+            display: inline-block;
+            margin-top: 10px;
+            color: #f0c040;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .featured-card a:hover {
+            text-decoration: underline;
+        }
+
+        /* Call-to-action (CTA) button */
+        .cta-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #e59866;
+            color: #333;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 1em; /* Relative to body font size */
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        .cta-button:hover {
+            background-color: #229954;
+        }
+
+        /* "Did You Know?" Box Styling */
+        .did-you-know {
+            background-color: #808000;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            max-width: 400px;
+            text-align: center;
+            font-size: 1em; /* Relative to body font size */
+            color: #FFFFFF;
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+		
+        .did-you-know h3 {
+            font-size: 1.5em; /* Relative to body font size */
+            color: #4B0082;
+            margin-bottom: 10px;
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+		
+		.did-you-know p {
+			color: #FFFFE0 ;
+		}
+
+        .did-you-know a {
+            color: #00FFFF;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        .did-you-know a:hover {
+            text-decoration: underline;
+        }
+
+        
+        .container2 {
+			max-width: 1200px;
+			margin: 0 auto;
+			padding: 30px 20px; /* Increased padding for container2 */
+			text-align: center;
+			background-color: #e0e0e0; /* Optional: Add a background color */
+			border-radius: 10px; /* Optional: Rounded corners */
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Optional: Subtle shadow */
+		}
+
+		h1 {
+			font-size: 2.5em; /* Increased font size for headings */
+			color: #333;
+			margin-bottom: 10px;
+		}
+
+		p {
+			font-size: 1.2em;
+			margin-bottom: 30px; /* Increased margin for better spacing */
+		}
+
+		.grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+			gap: 20px;
+			margin-top: 20px;
+		}
+
+		.card {
+			background-color: #fff;
+			padding: 15px;
+			border-radius: 8px;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+			transition: transform 0.2s ease, box-shadow 0.2s ease;
+		}
+
+	.card:hover {
+		transform: translateY(-10px);
+		box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
+		}
+
+	.card img {
+		max-width: 100%;
+		border-radius: 8px;
+	}
+
+	.card h3 {
+		font-size: 1.2em;
+		margin: 10px 0;
+		color: #333;
+		}
+
+	.card a {
+		color: #17a589;
+		text-decoration: none;
+		font-weight: bold;
+		}
+
+	.card a:hover {
+		text-decoration: underline;
+		}
+
+		/* Responsive Styles */
+        @media (max-width: 768px) {
+        .nav-container {
+			flex-direction: column;
+			width: 100%;
+            }
+
+        .chapter-wrapper {
+                flex-direction: column; /* Stack chapter cards vertically */
+            }
+
+        .container {
+                width: 100%; /* Make chapter cards full-width on small screens */
+            }
+			
+		.featured-content {
+		justify-content: center;
+		max-width: 300px;
+		}
+		
+		.featured-card {
+            flex-direction: column; /* Stack chapter cards vertically */
+			width: 190px;
+			
+        }
+
+        .featured-card h3 {
+            flex-direction: column; /* Stack chapter cards vertically */
+        }
+		
+		.container2 {
+		max-width: 300px;
+		}
+		
+		.card {
+			justify-content: center;
+		    max-width: 350px;
+			margin: 0 auto; /* Center horizontally */
+		}
+		
+		
+		.digital-box {
+            display: inline-block;
+			width: 200px;
+        }
+		.introduction-card {
+			width: 200px;
+		}
+		
+		.did-you-know {
+			max-width: 300px;
+		}
+		.description {
+			max-width: 300px;
+			margin: 0 auto; /* Center horizontally */
+			}
+		}
+</style>
+
+</head>
+<body>
+<header>
+        <!-- Banner Section -->
+        <div class="banner">
+            <div class="digital-box">
+                Interactive OS Learning (i-OS Learn)
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Bar Below the Banner -->
+    <nav class="nav-container">
+        <a href="index.html" onclick="showSection('home')">Home</a>
+        <a href="nota.html" onclick="showSection('notes')">Notes</a>
+        <a href="quiz.html" onclick="showSection('quiz')">Gamified Quiz</a>
+        <a href="about_us.html" onclick="showSection('about')">About Us</a>
+        <a href="contact_us.html" onclick="showSection('contact')">Contact Us</a>
+        <!-- Font Size Controls within Navigation Bar -->
+        <div class="nav-font-size-controls">
+            <button class="small">A -</button>
+            <button class="medium">A</button>
+            <button class="large">A +</button>
+        </div>
+    </nav>
+
+    <!-- Home Section Content -->
+    <div class="home-section" id="home">
+        <div class="description">
+        <!-- Welcome Message -->
+        <h2 class="typing-effect" id="typingText">Welcome to<br>
+            <span class="highlight">Interactive OS Learning</span><br>
+            <span class="abbreviation">(i-OS Learn)</span>
+        </h2>
+    </div>
+        <div class="introduction-card">
+        <div class="description">
+        <div class="line">Our platform is designed to help learners of all</div>
+        <div class="line">levels understand the fascinating world of</div>
+        <div class="line">operating systems through interactive lessons,</div>
+        <div class="line">notes and gamified quizzes.</div>
+    </div>
+</div>
+
+        <!-- Featured Content Cards -->
+        <div class="featured-content">
+            <div class="featured-card">
+                <h3>Operating System</h3>
+                <p>A fun fact about <strong>operating systems</strong> is that the first one, called <strong>GM-NAA I/O</strong>, was created in the 1950s to help manage computer tasks like input and output!</p>
+            </div>
+            <div class="featured-card">
+                <h3>Memory Manager</h3>
+                <p>A fun fact about <strong>memory management</strong> in an OS is that it uses <strong>virtual memory</strong> to give the illusion of having more RAM.</p>
+            </div>
+            <div class="featured-card">
+                <h3>File</h3>
+                <p>A fun fact about <strong>files</strong> is that some files are hidden! These files are used by the system for <strong>important tasks</strong> but don't show up in regular file lists.</p>
+            </div>
+            <div class="featured-card">
+                <h3>Windows 10</h3>
+                <p>A fun fact about <strong>Windows 10</strong> is that it was meant to be the <strong>last version</strong> of Windows. Microsoft planned to keep updating it forever, instead of releasing a new version. But later, they released <strong>Windows 11</strong> in 2021.</p>
+            </div>
+            <div class="featured-card">
+                <h3>Android and iOS</h3>
+                <p>A fun fact about <strong>Android</strong> is that it was first made for <strong>cameras</strong> but later changed to work on phones. For <strong>iOS</strong> the first iPhone wasn’t meant to have an <strong>App Store</strong>, but it was added just before launch.</p>
+            </div>
+        </div>
+
+        <!-- "Did You Know?" Section -->
+        <div class="did-you-know">
+            <h3>Did You Know?</h3>
+            <p>Operating systems like Linux, Windows, and macOS use <a>Process Scheduling</a> to manage multitasking. Additionally, <a>Virtual Memory</a> allows them to run larger applications efficiently, even if the physical memory is limited.</p>
+        </div>
+
+        <div class="container2">
+        <h1>IMPROVISE YOUR KNOWLEDGE</h1>
+        <p style="color: green;">Improvise more your knowledge about Operating System by playing some game quiz that has been provided.</p>
+        <div class="grid">
+            <div class="card">
+                <img src="cover_page_quiz\chapter1.png" alt="Chapter 1">
+                <h3>CHAPTER 1 : INTRODUCTION TO OPERATING SYSTEM </h3>
+                <a href="quiz.html?highlight=CHAPTER 1">1.1.1 - 1.1.7</a>
+            </div>
+            <div class="card">
+                <img src="cover_page_quiz\chapter2.png" alt="Chapter 2">
+                <h3>CHAPTER 2 : MEMORY MANAGEMENT OF OPERATING SYSTEM</h3>
+                <a href="quiz.html?highlight=CHAPTER 2">2.1 - 2.3</a>
+            </div>
+            <div class="card">
+                <img src="cover_page_quiz\chapter3.png" alt="Chapter 3">
+                <h3>CHAPTER 3 : FILE MANAGEMENT</h3>
+                <a href="quiz.html?highlight=CHAPTER 3">3.1 - 3.2</a>
+            </div>
+            <div class="card">
+                <img src="cover_page_quiz\chapter4.png" alt="Chapter 4">
+                <h3>CHAPTER 4 : WINDOWS OPERATING SYSTEM</h3>
+                <a href="quiz.html?highlight=CHAPTER 4">4.1 - 4.3</a>
+            </div>
+            <div class="card">
+                <img src="cover_page_quiz\chapter5.png" alt="Chapter 5">
+                <h3>CHAPTER 5 : OTHERS AND MOBILE DEVICE OPERATING SYSTEM</h3>
+                <a href="quiz.html?highlight=CHAPTER 5">5.0</a>
+            </div>
+
+            <div class="card">
+                <img src="cover_page_quiz\whole_chapter.png" alt="Whole Chapter">
+                <h3>TEST YOUR MIND</h3>
+                <a href="quiz.html?highlight=TEST YOUR MIND">CHAPTER 1 - CHAPTER 5</a>
+            </div>
+        </div>
+    </div>
+
+
+        <!-- Call to Action Button -->
+        <div>
+            <h3 style="color:#DFFF00;">Ready to dive in?</h3>
+
+            <a href="nota.html" class="cta-button">Start Learning</a>
+        </div>
+    </div>
+    <br>
+    <br>
+
+
+    <!-- Footer Section -->
+    <div class="footer">
+        <p>© 2024 Interactive OS Learning. All rights reserved.</p>
+    </div>
+
+    <script>
+
+        // Wait for the typing effect to complete and then remove the cursor
+        const typingText = document.getElementById('typingText');
+        typingText.addEventListener('animationend', () => {
+            typingText.classList.add('finished'); // Add the finished class to hide the cursor
+        });
+        
+
+        // Adjust font size on button click
+        const smallBtn = document.querySelector('.nav-font-size-controls .small');
+        const mediumBtn = document.querySelector('.nav-font-size-controls .medium');
+        const largeBtn = document.querySelector('.nav-font-size-controls .large');
+
+        smallBtn.addEventListener('click', () => {
+            document.documentElement.style.setProperty('--current-font-size', 'var(--font-size-small)');
+        });
+
+        mediumBtn.addEventListener('click', () => {
+            document.documentElement.style.setProperty('--current-font-size', 'var(--font-size-medium)');
+        });
+
+        largeBtn.addEventListener('click', () => {
+            document.documentElement.style.setProperty('--current-font-size', 'var(--font-size-large)');
+        });
+    </script>
+
+</body>
+</html>

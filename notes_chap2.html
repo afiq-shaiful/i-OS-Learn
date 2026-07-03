@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive OS Learning</title>
+    <style>
+        :root {
+            --font-size-small: 14px;
+            --font-size-medium: 16px;
+            --font-size-large: 18px;
+            --current-font-size: var(--font-size-medium); /* Default size */
+        }
+
+        body {
+            background-color: #f0f0f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url("background2.jpg"); /* Check if this image exists in the same directory */
+            font-family: 'Verdana', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Banner container */
+        .banner {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            color: #00FF99;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Banner title styling */
+        .banner h1 {
+            font-size: 2.25em;
+            text-transform: uppercase;
+            color: #00FF99;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        /* Digital-style box for title */
+        .digital-box {
+            display: inline-block;
+            background-color: #222;
+            padding: 10px 40px;
+            border: 3px solid #444;
+            border-radius: 10px;
+            font-size: 1.75em;
+            color: #00FF99;
+            text-shadow: 0px 0px 8px #00FF99;
+        }
+
+        .nav-container {
+			background-color: rgba(255, 215, 0, 0.8); /* Golden translucent background */
+			padding: 15px 30px;
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			box-sizing: border-box;
+			border-radius: 10px; /* Slightly rounded corners */
+			box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for floating effect */
+			backdrop-filter: blur(10px); /* Blurs content behind */
+			position: sticky;
+			z-index: 1000; /* Ensures it stays above other elements */
+		}
+
+		.nav-links {
+			display: flex;
+			justify-content: center;
+		}
+
+		.nav-container a {
+			color: #2c3e50; /* Darker text color for contrast */
+			text-align: center;
+			padding: 12px 18px;
+			text-decoration: none;
+			margin: 0 10px;
+			font-size: var(--current-font-size);
+			transition: color 0.3s ease, transform 0.3s ease;
+			font-weight: bold;
+			position: relative;
+		}
+
+		/* Hover effect with underline and slight scale */
+		.nav-container a:hover {
+			color: #2980b9; /* Blue hover color */
+			transform: scale(1.1); /* Slight zoom on hover */
+		}
+
+		/* Underline effect for links on hover */
+		.nav-container a::after {
+			content: "";
+			position: absolute;
+			width: 0;
+			height: 2px;
+			bottom: 0;
+			left: 50%;
+			background-color: #2980b9; /* Matches hover color */
+			transition: width 0.3s ease, left 0.3s ease;
+		}
+
+		.nav-container a:hover::after {
+			width: 100%; /* Expands underline */
+			left: 0;
+		}
+
+        /* Font Size Controls within Navigation Bar */
+        .nav-font-size-controls {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-font-size-controls button {
+            padding: 5px 10px;
+            margin: 0 2px;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+            background-color: #666;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .nav-font-size-controls button.small {
+            background-color: #f44336;
+        }
+
+        .nav-font-size-controls button.medium {
+            background-color: #ff9800;
+        }
+
+        .nav-font-size-controls button.large {
+            background-color: #4CAF50;
+        }
+
+        /* Center container */
+        .center-container {
+            width: 80%;
+            max-width: 1200px;
+            background-color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0. 1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-size: inherit; /* Inherit from body */
+            flex-grow: 1; /* Add this to make the center container take up the remaining space */
+            font-size: var(--current-font-size); /* Apply font size to body */
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: #ffffff;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            font-size: inherit; /* Inherit from body */
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding-left: 0;
+            width: 100%;
+        }
+
+        .sidebar-menu li {
+            margin: 15px 0;
+            padding: 12px 20px;
+            background-color: #82e0aa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: inherit; /* Inherit from body */
+        }
+
+        .sidebar-menu li:hover {
+            background-color: #17a589;
+            color: black;
+        }
+
+        .sidebar-menu li a {
+            text-decoration: none;
+            color: inherit;
+            font-weight: 500;
+        }
+
+        /* Dropdown content is collapsed by default */
+        .dropdown-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+            opacity: 0;
+            padding-left: 20px;
+        }
+
+        /* For the list inside the dropdown */
+        .dropdown-content ul {
+            list-style: disc;
+            padding-left: 20px;
+        }
+
+        /* Arrow indicator for dropdown */
+        .dropdown-toggle::after {
+            content: "▾";
+            float: right;
+            transition: transform 0.3s ease;
+        }
+
+        /* Rotate arrow when active */
+        .active .dropdown-toggle::after {
+            transform: rotate(-180deg);
+        }
+
+        /* When active, expand the dropdown with animation */
+        .active .dropdown-content {
+            max-height: 100%;
+            opacity: 1;
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+        }
+
+        /* Add animation for nested dropdowns */
+        .nested-dropdown {
+            padding-left: 40px;
+        }
+
+        /* Footer styling */
+        .footer {
+            width: 100%;
+            background-color: #333;
+            color: white;
+            text-align: center;
+            font-size: inherit; /* Inherit from body */
+            box-sizing: border-box;
+            margin-top: auto; /* Add this to make the footer stick to the bottom */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 18px;
+            font-family: Arial, sans-serif;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        a {
+            color: blue;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+		
+		/* Responsive Styles */
+        @media (max-width: 768px) {
+        .nav-container {
+			flex-direction: column;
+			width: 100%;
+            }
+			
+		.nav-links {
+			flex-direction: column;
+			}
+			
+		.digital-box {
+            display: inline-block;
+			width: 200px;
+        }
+		
+		.dropdown-content {
+			overflow-x:auto;
+			flex-direction:column;
+		}
+		
+		.dropdown-content img{
+			flex-direction:column;
+			align-items:center;
+			margin-bottom:10px;
+			}
+    </style>
+</head>
+<body>
+
+    <!-- Banner Section -->
+    <div class="banner">
+        <div class="digital-box">
+            Interactive OS Learning (i-OS Learn)
+        </div>
+    </div>
+
+    <!-- Navigation Bar Below the Banner -->
+    <div class="nav-container">
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="nota.html">Notes</a>
+            <a href="quiz.html">Gamified Quiz</a>
+            <a href="about_us.html">About Us</a>
+            <a href="contact_us.html">Contact Us</a>
+        </div>
+        <!-- Font Size Controls within Navigation Bar -->
+        <div class="nav-font-size-controls">
+            <button class="small">A -</button>
+            <button class="medium">A</button>
+            <button class="large">A +</button>
+        </div>
+    </div>
+
+    <!--Subtopic 2.1.1-->
+    <div class="center-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.1.1 Define the function of memory manager</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <li>Primary function of memory manager is to preserve the space in main memory occupied by the operating system itself.</li>
+                            <li>Memory manager in charge of main memory.</li>
+                            <li>Check the validity of each request for memory space.</li>
+                            <li>In multiuser environment, the memory manager sets up a table to keep track of who is using which section in memory.</li>
+                            <h3>Memory Hierachy</h3>
+                            <p align="center"> <img src="chapter2notes\memory_hierachy.png" alt="Memory Hierachy" width="300" height="300"> </p>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+<!--Subtopic 2.1.2 Describe the characteristics of the different levels in the hierarchy of memory organization.-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.1.2 Describe the characteristics of the different levels in the hierarchy of memory organization</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <li>A processor register is a fast, easily accessible storage location within a computer's processor. It typically holds a small amount of data. Some registers are designed for specific hardware functions and may be read-only or write-only. </li>
+                            <li>A CPU cache is a hardware cache used by the central processing unit (CPU) of a computer to reduce the average cost to access data from the main memory.</li>
+                            <li>Random-access memory (RAM) is a type of computer memory that can be read and written in any order, typically used to store working data and machine code. RAM allows data to be accessed or written in nearly the same amount of time, regardless of its physical location in memory. This contrasts with other storage media like hard disks, CDs, DVDs, and older magnetic tapes, where read and write times vary depending on the physical location of data due to mechanical factors like disk rotation speeds and arm movement.</li>
+                            <li>OS allocate a set of memory area to a program and store  information concerning these areas in a table of memory allocation information.</li>
+                            <li>During execution a program, CPU passes the address of a data used in the current instruction to the MMU.</li>
+                            <li>The address called as logical address.</li>
+                            <li>MMU uses the memory allocation information  to find the address in memory where the required data or instruction actually resides. This address called physical address.</li>
+                            <div style="display: flex; justify-content: space-between;">
+                                <img src="chapter2notes/mmu.png" alt="mmu" width="400" height="200">
+                                <img src="chapter2notes/level.png" alt="level" width="200" height="400">
+                            </div>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 2.1.3 Describe memory management strategies:Fetch, Placement (Best-fit, First-fit and Worst-fit), Replacement-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.1.3 Describe memory management strategies:Fetch, Placement (Best-fit, First-fit and Worst-fit), Replacement</a>
+                    <div class="dropdown-content">
+                        <!--1-->
+                        <ul>
+                            <p>1. Fetch :</p>
+                            <ul>
+                                <ul>
+                                <li>The rules used by virtual memory manager to determine when a page is copied from disk to memory.</li>
+                                <li>Determine when to move the next piece of a program or data to main memory from secondary storage.</li>
+                            </ul>
+                        </ul>
+                    </ul>
+
+                        <!--2-->
+                        <ul>
+                        <p>2. Placement :</p>
+                            <ul>
+                                <ul>
+                                <li>The rules used by virtual memory manager to determine where the virtual pages to be loaded.</li>
+                                <li>Determine where in main memory the system should place incoming program or data pieces.</li>
+                            </ul>
+                        </ul>
+                    </ul>
+
+                        <!--3-->
+                        <ul>
+                        <p>3. Replacement:</p>
+                            <ul>
+                            <ul>
+                                <li>CThe rules used by VM manager to determine which virtual page must be removed from memory to make room for new page.</li>
+                                <li>When memory is to full to accommodate a new program, the system must remove some (or all) of a program or data that currently resides in memory.</li>
+                            </ul>
+                        </ul>
+                        <h3>Placement</h3>
+                        <!--1.-->
+                        <ul>
+                            <p>1. First Fit:</p>
+                                <ul>
+                                    <ul>
+                                        <li>Allocate the first Memory block that is large enough for the new process.Searching can start either at the beginning of the set of holes or at the location where the previous first-fit search ended.</li>
+                                        <li>We can stop searching as soon as we find a free hole that is large enough</li>
+                                        <li>This a fast algorithm.</li>
+                                        <li>Example : </li>
+                                        <p align="center"> <img src="chapter2notes\first_fit.png" alt="First-fit " width="300" height="300"> </p>
+                                    </ul>
+                                </ul>
+
+                        <!--2.-->
+                        <ul>
+                            <p>2. Best Fit:</p>
+                                <ul>
+                                    <ul>
+                                        <li>Allocate the smallest block among those that are large enough for the new process</li>
+                                        <li>OS search entire list, or it can keep it sorted and stop it when it has an entry which has a size larger than the size of process</li>
+                                        <li>This algorithm produces the smallest left over block.</li>
+                                        <li>Example : </li>
+                                        <table border="1" style="width: 150px;">
+                                <thead>
+                                    <tr>
+                                        <th>Best Fit</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>free</td>
+                                    </tr>
+                                    <tr>
+                                        <td>417KB</td>
+                                    </tr>
+                                    <tr>
+                                        <td>112KB</td>
+                                    </tr>
+                                    <tr>
+                                        <td>212KB</td>
+                                    </tr>
+                                    <tr>
+                                        <td>426KB</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                                    </ul>
+                                </ul>
+                                    </ul>
+                                </ul>
+
+                        <!--3.-->
+                        <ul>
+                            <p>3. Worst Fit:</p>
+                                <ul>
+                                    <ul>
+                                        <li>Allocate the largest block among those that are large enough for the new process.</li>
+                                        <li>Search or sorting of the entire list is needed.</li>
+                                        <li>This algorithm produces the largest  left over block.</li>
+                                        <li>Example:</li>
+                                        <table border="1" style="width: 150px;">
+                                <thead>
+                                    <tr>
+                                        <th>Worst Fit</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>free</td>
+                                    </tr>
+                                    <tr>
+                                        <td>417KB</td>
+                                    </tr>
+                                    <tr>
+                                        <td>free</td>
+                                    </tr>
+                                    <tr>
+                                        <td>112KB</td>
+                                    </tr>
+                                    <tr>
+                                        <td>212KB</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                                    </ul>
+                                </ul>
+                    </div>
+                </li>
+            </ul>
+
+
+            <!--Subtopic 2.1.4 Identify between resident and transient routines-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.1.4 Identify between resident and transient routines</a>
+                    <div class="dropdown-content">
+                        <table border="1" style="border-collapse: collapse; width: 100%;">
+                            <thead>
+                                <tr style="background-color: yellow;">
+                                    <th>Resident routines</th>
+                                    <th>Transient routines</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Routines that directly support application program as they run.</td>
+                                    <td>Stored on disk and read into memory only when needed.</td>
+                                </tr>
+                                <tr>
+                                    <td>Example : routine that control physical I/0</td>
+                                    <td>Example : routine that format disks</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    <ul>
+                        <li>Generally, the operating system occupies low memory beginning with address 0. </li>
+                        <li>Key control information comes first followed by the various resident operating system routines.</li>
+                        <li>The remaining memory, called the transient area, is where application programs and transient operating system routines are loaded.</li>
+                        <p align="center"> <img src="chapter2notes/resident_transient.png" alt="Redient and Transient" width="200" height="350"> </p>
+                    </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 2.1.5 Describe the memory swapping technique during system processing-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.1.5 Describe the memory swapping technique during system processing</a>
+                    <div class="dropdown-content">
+                        <ul>
+                                <li>The technique of temporarily removing a process from the memory of a computer system.</li>
+                                <li>Swap – out operation: by copying its instruction and data onto a disk. This operation frees the area of memory that was allocated to the process.</li>
+                                <li>Swap – in operation : by loads another process in this area of memory.</li>
+                            </ul>
+                            <h3>Example of Swapping Technique</h3>
+                            <ul>
+                                <li>Initially process P1 and P2 exist in memory.</li>
+                                <li>These process are swapped out when complete handling of request made to them</li>
+                                <ul>
+                                    <li>P1 and P2 processes in memory</li>
+                                    <li>P2 replaced by P3</li>
+                                    <li>P1 is replaced by P4 </li>
+                                    <li>P1 is swapped in to service the next request made to it.</li>
+                                </ul>
+                                <p align="center"> <img src="chapter2notes/example_swapping_techniques.png" alt="example_swapping_techniques" width="400" height="150"> </p>
+                            </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 2.1.6 Describe Fixed-partition memory management as applied in multiprogramming systems-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.1.6 Describe Fixed-partition memory management as applied in multiprogramming systems</a>
+                    <div class="dropdown-content">
+                        <!--1-->
+                        <ul>
+                            <li>Divides the available space into fixed-length partitions, each of which holds one program.</li>
+                            <li>This would allow several user jobs to reside in the memory.</li>
+                            <li>Partition sizes are generally set when the system is initially started, so the memory allocation decision is made before the actual amount of space needed by a given program is known.</li>
+                        </ul>
+
+                        <table border="1">
+                                <thead>
+                                    <tr>
+                                        <th>Advantages</th>
+                                        <th>Disadvantages</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Its major advantage is simplicity</td>
+                                        <td>Is to provide multiprogramming</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Because the size of a partition must be big enough to hold the largest program that is likely to be loaded, fixed-partition memory management wastes space</td>
+                                        <td>Internal and external fragmentation occur</td>
+                                    </tr>
+                                </tbody>
+                        </table>
+
+                        <ul>
+                            <li>Fixed-partition memory management divides the available space into fixed length partitions each of which holds one program.</li>
+                            <p align="center"> <img src="chapter2notes/fixed_partition_memory_management.png"" alt="fixed_partition_memory_management" width="300" height="300"> </p
+                        </ul>
+                        <h3>Example of Fixed Partition</h3>
+                        <ul>
+                            <li>Memory is divided into fixed-size partitions: the OS uses 20K, and there are four more partitions of 10K, 10K, 20K, and 10K.</li>
+                            <li>Case 1: Three jobs fit perfectly into their partitions, leaving one partition available for another job. This fixed partition system supports multiprogramming.</li>
+                            <li>Case 2: A new job of 40K arrives, but it can't be executed even though there is 40K of free memory because the free space is not contiguous.</li>
+                            <li>Case 3: Job 4 is given a 20K partition but only uses 10K, leaving the remaining 10K unused within the partition.</li>
+                            <li>Both case 2 and case 3 lead to a scenario where there is free memory available but the same cannot be used for a new job. This peculiar situation is called fragmentation of memory. </li>
+                            <li>Case 2 lead external fragmentation where there is enough free memory for a new job but they are not contiguous</li>
+                            <li>Case 3 lead to internal fragmentation wherein there is an unused part of memory internal to a memory partition</li>
+                            <p align="center"> <img src="chapter2notes/example_fixed_partition.jpg" alt="example_fixed_partition" width="300" height="300"> </p>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+
+            <!--Subtopic 2.1.7 Describe how virtual memory works in relation to the following: Segmentation, Paging-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.1.7 Describe how virtual memory works in relation to the following: Segmentation, Paging</a>
+                    <div class="dropdown-content">
+                        <h3>Segmentation</h3>
+                        <ul>
+                            <li>Concept : based on the common practice by programmers of structuring their program in modules.</li>
+                            <li>Segmentation scheme : each job is divided into several segment of different sizes. One for each module that contains pieces that perform related function.</li>
+                            <li>Main memory is no longer divided into page frames because the size of each segment is different (some are large some are small).</li>
+                            <li>When a program is compiled the segment are set up according to the program’s structural modules.</li>
+                            <li>A program is a collection of segments. A segment is a logical unit such as:</li>
+                            <ul>
+                                <li>Main program ,subroutine</li>
+                                <li>Procedure</li>
+                                <li>Function</li>
+                                <li>Method</li>
+                                <li>Object</li>
+                                <li>Local variable, global variable</li>
+                                <li>Stack, array ,symbol table</li>
+                            </ul>
+                            <li>Memory-management scheme that supports user view of memory.</li>
+                            <div style="display: flex; justify-content: space-between;">
+                                <img src="chapter2notes/user_view_of_a_program.png" alt="user_view_of_a_program" width="300" height="300">
+                                <img src="chapter2notes/segmentation.png" alt="segmentation" width="400" height="250">
+                            </div>
+                            <li>With segmentation, programs are divided into variable size segments, instead of fixed size pages</li>
+                            <li>Every logical address is formed of a segment name and an offset within that segment</li>
+                            <li>Every logical address is formed of a segment name and an offset within that segment.</li>
+                            <li>Programs are segmented automatically by compiler or assembler.</li>
+                            <p align="center"> <img src="chapter2notes\segmentation2.png" alt="segmentation2" width="200" height="400"> </p>
+                            <li>For logical to physical address mapping, a segment table is used</li>
+                            <li>When a logical address <s, d> is generated by processor :</li>
+                                <ul>
+                                    <li>Base and limit values corresponding to segment s are determined using the segment table</li>
+                                    <li>The OS checks whether d is in the limit. ( 0<=d<=limit)</li>
+                                    <li>If so, then the physical address is calculated as ( based + d), and the memory is accessed</li>
+                                </ul>
+                        </ul>
+                        <h3>Segment Table & Address Translation </h3>
+                        <ul>
+                            <p align="center"> <img src="chapter2notes\segment_table.png" alt="Segment Table" width="300" height="300"> </p>
+                            <li>d is displacement (offset) of the memory location from the start of segment. Limit is length that specifies the size of the segment</li>
+                            <li>Base contain the starting physical address where the segments reside in memory (memory address).</li>
+                            <p align="center"> <img src="chapter2notes\smt.png" alt="Segment Table" width="400" height="300"> </p>
+                            <li>length : specifies the size of the segment</li>
+                            <li>base     : contain the starting physical address where the segments reside in memory (memory address)</li>
+                        </ul>
+                        <h3>Paging</h3>
+                        <ul>
+                            <li>A program’s segments can vary in length.</li>
+                            <li>Under paging, a program is broken into fixed-length pages. Page size is generally small (perhaps 2K to 4K), and chosen with hardware efficiency in mind.</li>
+                            <li>Like segments, a program’s pages are loaded into noncontiguous memory</li>
+                            <li>Addresses consist of two parts , a page number in the high-order positions and a displacement in the low-order bits</li>
+                            <div style="display: flex; justify-content: space-between;">
+                                <img src="chapter2notes/example_paging.png" alt="Example Paging" width="300" height="300">
+                                <img src="chapter2notes/example_paging2.png" alt="Example Paging" width="300" height="300">
+                            </div>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 2.2.1 Explain the major system resource types within a computer system:CPU time,Memory, hard disk space, network throughput, electrical power, external devices, I/O operations-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.2.1 Explain the major system resource types within a computer system:CPU time,Memory, hard disk space, network throughput, electrical power, external devices, I/O operations</a>
+                    <div class="dropdown-content">
+                        <!--1-->
+                        <ul>
+                            <li>CPU Time - CPU time (or process time) is the amount of time for which a central processing unit (CPU) was used for processing instructions of a computer program or operating system</li>
+                            <li>Memory - refers to the physical devices that store programs and data in a computer or other digital device. It can hold information temporarily or permanently, allowing the device to use it when needed.</li>
+                            <li>Hard Disk space - The amount of permanent storage of data, measured in bytes. This storage is maintained whether the computer is on or off</li>
+                            <li>Network - network is a group of two or more computer systems linked together.</li>
+                            <li>Throughput - number  of processes that complete their execution per time unit.</li>
+                            <li>Electrical power - is the rate at which electric energy is transferred by an electric circuit</li>
+                            <li>External devices - are peripheral devices not located inside the computer cabinet. Examples include monitors, keyboards, mice, and printers. Additionally, devices like drives, network adapters, and modems can also be considered external.</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 2.2.2 Describe the various process states:created/new, ready, waiting, running, Terminated-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.2.2 Describe the various process states:created/new, ready, waiting, running, Terminated</a>
+                    <div class="dropdown-content">
+                        <!--1-->
+                        <ul>
+                            <li>New : Created</li>
+                            <li>Ready : Assign a process to a processor</li>
+                            <li>Run : Instruction execution </li>
+                            <li>Blocked : For an event to occur.</li>
+                            <li>Terminated : Finish execution</li>
+                            <p align="center"> <img src="chapter2notes\diagram_process_state.png" alt="Process State" width="400" height="300"> </p>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 2.2.3 Describe how the scheduling process is performed by an operating system-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.2.3 Describe how the scheduling process is performed by an operating system</a>
+                    <div class="dropdown-content">
+                        <!--1-->
+                        <ul>
+                            <li>The basis of multitasking is scheduling</li>
+                            <li>Determining when a given process is to be run, within a multitasking environment called scheduling</li>
+                            <li>Process scheduling is need for schedule processes on your system. </li>
+                            <li>Why to schedule? To decide which process  to run first if there have more than one process is run able</li>
+                            <li>Scheduler is part of O/S which make this decision.</li>
+                        </ul>
+                        <h3>Schematic of Scheduling</h3>
+                        <p align="center"> <img src="chapter2notes\schematic_of_scheduling.png" alt="Schematic of Scheduling" width="400" height="300"> </p>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 2.2.4 Describe the role of interrupt in process management-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.2.4 Describe the role of interrupt in process management</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <li>An interrupt is an electronic signal.</li>
+                            <li>Hardware senses the signal, saves key control information for the currently executing program, and starts the operating system’s interrupt handler routine. At that instant, the interrupt ends.</li>
+                            <li>The operating system then handles the interrupt. </li>
+                            <li>Subsequently, after the interrupt is processed, the dispatcher starts an application program</li>
+                            <li>Eventually, the program that was executing at the time of the interrupt resumes processing.</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 2.2.5 Define the purpose of CPU scheduler, Short-term scheduler, Mid-term scheduler, Long-term scheduler-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.2.5 Define the purpose of CPU scheduler, Short-term scheduler, Mid-term scheduler, Long-term scheduler</a>
+                    <div class="dropdown-content">
+                        <!--1.-->
+                        <p>1. Short-term Scheduler</p>
+                        <ul>
+                            <li>Which determines which of the ready processes can have CPU   resources, and for how long.</li>
+                            <li>Select from among the processes that are ready to execute and allocate the CPU to one of them.</li>
+                            <li>Must select a new process for the CPU frequently. </li>
+                            <li>The short-term scheduler, or dispatcher, determines which ready processes in memory will be allocated CPU time next. This decision is made after events such as clock interrupts, I/O interrupts, operating system calls, or other signals.</li>
+                        </ul>
+                        <!--2.-->
+                        <p>2. Medium Term Scheduler</p>
+                        <ul>
+                            <li>Which determine when process are to be suspended and resumed</li>
+                            <li>The mid-term scheduler is found in systems with virtual memory. It temporarily removes processes from main memory and moves them to secondary memory (like a disk drive), or it can bring them back into main memory as needed.</li>
+                            <li>This is commonly referred to as ”swapping out” or ”swapping in” (also incorrectly as ”paging out” or ”paging in”).</li>
+                        </ul>
+                        <!--3-->
+                        <p>3. Long Term Scheduler</p>
+                        <ul>
+                            <li>Which program are admitted to the system for execution and when and which one should be exited</li>
+                            <li>Select process from this pool and loads them into memory for execution.</li>
+                            <li>The long-term, or admission, scheduler decides which jobs or processes are to be admitted to the ready queue.</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 2.2.6 Differentiate between preemptive and non-Preemptive technique in scheduling-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.2.6 Differentiate between preemptive and non-Preemptive technique in scheduling</a>
+                    <div class="dropdown-content">
+                        <!--1.-->
+                        <p>1. Preemptive</p>
+                        <ul>
+                            <li>Interrupts the processing of a job and transfer the CPU to another job.</li>
+                            <li>Strategy of allowing process that are logically run able to be suspended.</li>
+                            <li>It is widely used in time-sharing environments. </li>
+                            <li>The process may be pre-empted by the operating system when : </li>
+                            <ul>
+                                <li>a new process arrives (perhaps at a higher priority), or</li>
+                                <li>an interrupt or signal occurs, or</li>
+                                <li>a (frequent) clock interrupt occurs.</li>
+                            </ul>
+                        </ul>
+                        <!--2.-->
+                        <p>2. None - Preemptive</p>
+                        <ul>
+                            <li>Always processes a scheduled request to completion.</li>
+                            <li>Since only one request is under processing by the CPU at any time, it is not necessary to maintain the distinction between long, medium and short – term scheduling.</li>
+                            <li>Once a process is executing, it will continue to execute until it terminates, or</li>
+                            <ul>
+                                <li>it makes an I/O request which would block the process, or</li>
+                                <li>it makes an operating system call</li>
+                                <li>Example of scheduling are FCFS and SJF scheduling</li>
+                            </ul>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--2.2.7 Calculate the average waiting time of the following scheduling algorithms:First In First Out (FIFO), Round Robin, Shortest Job First, Priority, Multilevel Queue, Multilevel Feedback Queue-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.2.7 Calculate the average waiting time of the following scheduling algorithms:First In First Out (FIFO), Round Robin, Shortest Job First, Priority, Multilevel Queue, Multilevel Feedback Queue</a>
+                    <div class="dropdown-content">
+                        <!--1.-->
+                        <p>1. FIFO</p>
+                        <ul>
+                            <div style="display: flex; justify-content: space-between;">
+                                <img src="chapter2notes/fifo1.png" alt="FIFO" width="400" height="300">
+                                <img src="chapter2notes/fifo2.png" alt="FIFO" width="400" height="300">
+                            </div>
+                            <br>
+                            <div style="display: flex; justify-content: space-between;">
+                                <img src="chapter2notes/fifo3.png" alt="FIFO" width="400" height="300">
+                                <img src="chapter2notes/fifo4.png" alt="FIFO" width="400" height="300">
+                            </div>
+                        </ul>
+                        <!--2.-->
+                        <p>2. Round Robin</p>
+                        <ul>
+                            <li>Is a preemptive process scheduling algorithm.</li>
+                            <li>Each process gets a small unit of CPU time (time quantum/time slice), usually 10-100 milliseconds.</li>
+                            <li>Time quantum = time interval</li>
+                            <li>After this time has elapsed, the process is preempted and added to the end of the ready queue.</li>
+                            <p align="center"> <img src="chapter2notes\roundrobins.png" alt="Round Robin" width="400" height="300"> </p>
+                        </ul>
+                        <p>3. Shortest job First</p>
+                            <ul>
+                                <li>Handles jobs based on the length of their CPU cycle time/ burst time</li>
+                                <li>When CPU available , it is assigned to the process that has smallest next CPU burst.</li>
+                                <li>If two processes have the same length next CPU burst, FCFS scheduling is used to break the tie</li>
+                                <li>nonpreemptive – once CPU given to the process it cannot be preempted until completes its CPU burst.</li>
+                                <li>preemptive – if a new process arrives with CPU burst length less than remaining time of current executing process, preempt.  This scheme is know as the Shortest-Remaining-Time-First (SRTF).</li>
+                            </ul>
+                        <p>4. Priority</p>
+                        <ul>
+                            <li>Non-preemptive</li>
+                            <li>Gives preferential treatment to important jobs.</li>
+                            <li>Programs with highest priority are processed first.</li>
+                            <li>Aren’t interrupted until CPU cycles are completed or a natural wait occurs.</li>
+                            <li>If 2+ jobs with equal priority are in READY queue, processor is allocated to one that arrived first (first come first served within priority).</li>
+                        </ul>
+                        <p>5. Multilevel Queue</p>
+                        <ul>
+                            <li>When there are many process with various level of processing, it needs complex scheduling</li>
+                            <li>The workload has to be  classified according to process characteristics</li>
+                            <li>The process management has to maintain separate process queues serviced by different schedulers</li>
+                            <li>For example, the division of workload might be done as System Processes, Interactive Program and Batch jobs.</li>
+                            <p align="center"> <img src="chapter2notes\multilevel_queue.png" alt="Round Robin" width="400" height="150"> </p>
+                        </ul>
+                        <p>6. Multilevel Feedback Queue</p>
+                        <ul>
+                            <li>It is an enhancement of multilevel queue scheduling where process can move between the queues</li>
+                            <li>In approach, the ready queue is partitioned into multiple queues of different priorities</li>
+                            <li>The system use to assign processes to queue based on their CPU burst characteristic</li>
+                        </ul>
+                        <h3>Thread</h3>
+                        <ul>
+                            <li>Thread is  basic unit of execution</li>
+                            <li>Thread is a single sequential flow of control within a program</li>
+                            <li>A thread is also known as light weight process.</li>
+                            <li>A process can have many threads of execution.</li>
+                        </ul>
+                        <h3>What structure does the thread have?</h3>
+                        <ul>
+                            <li>Recall that a process is a program in execution and the process structure is divided into code region, data region and stack region</li>
+                            <li>Since a thread is a unit of execution (part of the process are  share across different threads of the same process</li>
+                            <li>Each thread of a process has its own stack region and PC</li>
+                            <p align="center"> <img src="chapter2notes\process_thread.png" alt="Threas" width="400" height="150"> </p>
+                        </ul>
+                        <h3>Advantages of Multithreading</h3>
+                        <ul>
+                            <li>Multiple thread in a process share the same memory address space</li>
+                            <li>This means memory utilization would be bettered using multithreading</li>
+                            <li></li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 2.2.8 Identify the appropriate scheduling criteria:turn-around time, waiting time, response time-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.2.8 Identify the appropriate scheduling criteria:turn-around time, waiting time, response time</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <p align="center"> <img src="chapter2notes\schedulling_algorithm.png" alt="Scheduling algorithm" width="400" height="200"> </p>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+            <!--Subtopic 2.3 Deadlock-->
+            <ul class="sidebar-menu">
+                <!-- First Dropdown -->
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">2.3 Deadlock</a>
+                    <div class="dropdown-content">
+                        <ul>
+                            <li>Refer to a specific condition when two or more process are waiting for each other release a resource</li>
+                            <li>A deadlock will occurs in a computer system if all the following conditions hold simultaneously</li>
+                        </ul>
+                        <h3>Bridge Crossing Example</h3>
+                        <ul>
+                            <li>Traffic only in one direction </li>
+                            <li>Each section of a bridge can be viewed as a resource</li>
+                            <li>If a deadlock occurs, it can be resolved if one car backs up (preempt resource and rollback)</li>
+                            <li>Several cars may have to be backed up if a deadlock occurs</li>
+                            <li>Starvation is possible</li>
+                            <p align="center"> <img src="chapter2notes\bridge_crossing.png" alt="Bridge Crossing" width="400" height="200"> </p>
+                        </ul>
+                        <h3>Four condition for deadlock to Occur</h3>
+                        <ul>
+                            <li>Mutual Exclusion – means that a resource is assigned to only one process at a time. </li>
+                            <li>Hold and Wait – condition means a situation where in a process owns a resource and claiming the other resource</li>
+                            <li>No preemption– condition means a situation where the granted resource to a process cannot be taken back by the operating system forcibly</li>
+                            <li>Circular wait– is a situation where each waiting process is waiting for the next process in the chain and none is able to get the resource</li>
+                        </ul>
+                        <h3>Method for handling deadlock</h3>
+                        <ul>
+                            <li>Prevention and avoidance of deadlock </li>
+                            <li>Detect and Recover from Deadlock</li>
+                            <li>Ignore the deadlock</li>
+                            <li>Avoid the deadlock</li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+
+
+
+
+        </div>
+    </div>
+	
+	<br>
+
+
+    <!-- Footer Section -->
+    <div class="footer">
+        <p>© 2024 Interactive OS Learning. All rights reserved.</p>
+    </div>
+
+    <script>
+
+        // JavaScript for expanding/collapsing the dropdowns
+        document.querySelectorAll('.dropdown').forEach(function(dropdown) {
+            dropdown.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdown.classList.toggle('active');
+            });
+        });
+
+        // JavaScript for changing font size
+        const root = document.documentElement;
+
+        document.querySelector('.nav-font-size-controls .small').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-small)'); // Small
+        });
+
+        document.querySelector('.nav-font-size-controls .medium').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-medium)'); // Medium
+        });
+
+        document.querySelector('.nav-font-size-controls .large').addEventListener('click', function() {
+            root.style.setProperty('--current-font-size', 'var(--font-size-large)'); // Large
+        });
+
+    </script>
+</body>
+</html>
